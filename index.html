@@ -329,62 +329,218 @@
 
     const ORDERED_LEVEL_IDS = REGIONS.flatMap(r => r.levels);
 
-    const QUESTION_SEEDS_BY_REGION = {
-      1: [
+    const LEVEL_QUESTIONS = {
+      // Region 1: Sprout Meadows
+      1: [ // What Are B Vitamins?
         { prompt: 'Do B vitamins themselves contain calories?', options: ['No, they unlock energy from food', 'Yes, about 4 calories per gram', 'Yes, about 9 calories per gram', 'Only Vitamin B12 has calories'], correct: 0, tip: 'B vitamins act like spark plugs that help your body turn carbs, fats, and protein into usable energy.' },
-        { prompt: 'What harmless effect can extra Vitamin B2 (riboflavin) have?', options: ['Bright yellow urine', 'Blue fingernails', 'Drowsiness at night', 'Cold fingertips'], correct: 0, tip: 'Riboflavin is naturally bright yellow, so extra B2 simply washes out in your urine.' },
-        { prompt: 'Which B vitamin is naturally found almost only in animal foods?', options: ['Vitamin B12', 'Vitamin B9', 'Vitamin B1', 'Vitamin B5'], correct: 0, tip: 'Plants do not naturally make Vitamin B12, so vegans rely on fortified foods or supplements.' },
-        { prompt: 'Why is Vitamin B5 called "pantothenic acid"?', options: ['It is found in most whole foods', 'It is found only in citrus fruit', 'It is stored mostly in fat tissue', 'It is produced by sun exposure'], correct: 0, tip: '"Pantos" means everywhere — because B5 appears in nearly every whole food, deficiency is rare.' },
-        { prompt: 'Which B vitamin is most famous for supporting hair, skin, and nails?', options: ['Vitamin B7 (Biotin)', 'Vitamin B1 (Thiamine)', 'Vitamin B12 (Cobalamin)', 'Vitamin B3 (Niacin)'], correct: 0, tip: 'Biotin (B7) helps your body metabolize food and supports keratin in hair and nails.' },
-        { prompt: 'Which leafy-green B vitamin is especially important in early pregnancy?', options: ['Vitamin B9 (Folate)', 'Vitamin B2 (Riboflavin)', 'Vitamin B5 (Pantothenic)', 'Vitamin B7 (Biotin)'], correct: 0, tip: 'Folate helps build DNA and new cells so the baby’s spine develops properly.' },
-        { prompt: 'How are most B vitamins stored in the body?', options: ['Dissolved in water, needing regular intake', 'Stored in body fat for several years', 'Stored inside bone mineral tissue', 'Produced by skin during daylight'], correct: 0, tip: 'Because B vitamins dissolve in water, you generally need to replenish them from food regularly.' },
-        { prompt: 'Which food is a great everyday source of Folate (Vitamin B9)?', options: ['Spinach', 'Butter', 'Olive oil', 'Cheese'], correct: 0, tip: '"Folate" comes from the Latin word for leaf — think leafy greens, beans, and lentils.' }
+        { prompt: 'How many essential B vitamins make up the B-complex family?', options: ['8 B vitamins', '4 B vitamins', '12 B vitamins', '6 B vitamins'], correct: 0, tip: 'The 8 essential B vitamins are B1, B2, B3, B5, B6, B7, B9, and B12.' },
+        { prompt: 'How do B vitamins dissolve in the body?', options: ['They are water-soluble', 'They are fat-soluble', 'They only dissolve in bone', 'They are stored in body fat'], correct: 0, tip: 'Because they dissolve in water, excess amounts generally wash out in urine rather than building up in fat.' },
+        { prompt: 'Why are some numbers (like B4, B8, B10, B11) missing from the B-vitamin list?', options: ['They were later found not to be true vitamins', 'They were renamed to Vitamin D', 'They only exist in plants', 'They were combined into Vitamin C'], correct: 0, tip: 'Scientists originally thought they were vitamins, then reclassified them because the body can make them or doesn’t require them as vitamins.' },
+        { prompt: 'Which everyday role do ALL B vitamins share?', options: ['Helping cells run smoothly as enzyme helpers', 'Replacing dietary protein in muscle', 'Acting as the main mineral in bones', 'Directly providing fat for insulation'], correct: 0, tip: 'Every B vitamin acts as a cofactor (spark plug) for chemical reactions inside your cells.' },
+        { prompt: 'Because most B vitamins aren’t stored long-term, how should you get them?', options: ['Regularly from a varied diet', 'Once a year in a huge meal', 'From sunlight on your skin', 'By drinking extra tap water'], correct: 0, tip: 'Consistent daily intake from whole foods (grains, meats, eggs, greens, beans) keeps levels steady.' }
       ],
-      2: [
+      2: [ // Meet B1, B2 & B3
+        { prompt: 'What is the real name of Vitamin B1?', options: ['Thiamine', 'Riboflavin', 'Niacin', 'Biotin'], correct: 0, tip: 'B1 is Thiamine — the classic carb-to-energy vitamin.' },
+        { prompt: 'What harmless effect can extra Vitamin B2 (riboflavin) have?', options: ['Bright neon yellow urine', 'Warm red skin flush', 'Numb fingertips', 'Drowsiness at night'], correct: 0, tip: 'Riboflavin is naturally fluorescent yellow, so extra B2 simply washes out in your urine.' },
+        { prompt: 'What is the real name of Vitamin B3?', options: ['Niacin', 'Thiamine', 'Riboflavin', 'Folate'], correct: 0, tip: 'B3 is Niacin — famous for energy metabolism and the warm "niacin flush" in nicotinic acid form.' },
+        { prompt: 'Which food is a rich everyday source of Vitamin B1 (Thiamine)?', options: ['Sunflower seeds & pork', 'Olive oil', 'Apples', 'White sugar'], correct: 0, tip: 'Sunflower seeds, pork, lentils, and whole grains are packed with Thiamine (B1).' },
+        { prompt: 'Which food is a classic source of Vitamin B2 (Riboflavin)?', options: ['Milk & almonds', 'White rice', 'Olive oil', 'Iceberg lettuce'], correct: 0, tip: 'Dairy, eggs, almonds, and lean meats provide plenty of Riboflavin (B2).' },
+        { prompt: 'Which food is a top source of Vitamin B3 (Niacin)?', options: ['Chicken & tuna', 'Cucumbers', 'Butter', 'Watermelon'], correct: 0, tip: 'Poultry, tuna, peanuts, and mushrooms are great sources of Niacin (B3).' }
+      ],
+      3: [ // Meet B5, B6 & B7
+        { prompt: 'Why is Vitamin B5 called "pantothenic acid"?', options: ['It is found in almost all whole foods', 'It is only found in citrus', 'It causes a skin flush', 'It is stored in bones'], correct: 0, tip: '"Pantos" means everywhere — because B5 is in nearly all whole foods, deficiency is rare.' },
+        { prompt: 'What is the real name of Vitamin B6?', options: ['Pyridoxine', 'Biotin', 'Pantothenic acid', 'Riboflavin'], correct: 0, tip: 'B6 is Pyridoxine — key for protein metabolism and brain neurotransmitters.' },
+        { prompt: 'Which B vitamin is most famous for supporting hair, skin, and nails?', options: ['Vitamin B7 (Biotin)', 'Vitamin B5', 'Vitamin B1', 'Vitamin B3'], correct: 0, tip: 'Biotin (B7) supports keratin and helps metabolize fats, carbs, and proteins.' },
+        { prompt: 'Which food is a rich source of Vitamin B5?', options: ['Avocados & mushrooms', 'White sugar', 'Olive oil', 'White rice'], correct: 0, tip: 'Avocados, eggs, mushrooms, and sweet potatoes are great sources of B5.' },
+        { prompt: 'Which food is a great source of Vitamin B6?', options: ['Chickpeas & potatoes', 'Butter', 'White sugar', 'Olive oil'], correct: 0, tip: 'Chickpeas, poultry, salmon, bananas, and potatoes are loaded with Vitamin B6.' },
+        { prompt: 'Which food is a rich source of Vitamin B7 (Biotin)?', options: ['Cooked egg yolks & walnuts', 'White rice', 'Apples', 'Olive oil'], correct: 0, tip: 'Egg yolks, nuts, and seeds are classic sources of Biotin (B7).' }
+      ],
+      17: [ // Meet B9 & B12
+        { prompt: 'What is the real name of Vitamin B9?', options: ['Folate', 'Cobalamin', 'Biotin', 'Niacin'], correct: 0, tip: 'Folate comes from the Latin word for leaf — think leafy greens!' },
+        { prompt: 'What is the real name of Vitamin B12?', options: ['Cobalamin', 'Folate', 'Pyridoxine', 'Thiamine'], correct: 0, tip: 'Cobalamin (B12) is the only vitamin that contains the mineral cobalt.' },
+        { prompt: 'Which B vitamin is naturally found almost ONLY in animal foods?', options: ['Vitamin B12', 'Vitamin B9', 'Vitamin B1', 'Vitamin B6'], correct: 0, tip: 'Plants do not naturally make Vitamin B12, so vegans need fortified foods or supplements.' },
+        { prompt: 'Which leafy-green B vitamin is especially important in early pregnancy?', options: ['Vitamin B9 (Folate)', 'Vitamin B12', 'Vitamin B7', 'Vitamin B5'], correct: 0, tip: 'Folate drives rapid DNA copying needed to close the baby’s neural tube.' },
+        { prompt: 'Which fatty coating around your nerves does Vitamin B12 help protect?', options: ['Myelin sheath', 'Enamel', 'Keratin', 'Cartilage'], correct: 0, tip: 'Vitamin B12 maintains the myelin coating so nerve signals travel quickly and accurately.' },
+        { prompt: 'Which food pair gives you BOTH natural B9 and B12 together?', options: ['Spinach & salmon', 'White rice & olive oil', 'Apples & butter', 'Cucumbers & sugar'], correct: 0, tip: 'Spinach supplies Folate (B9) while salmon supplies Cobalamin (B12).' }
+      ],
+      18: [ // Cooking & Storage
+        { prompt: 'Why can boiling vegetables cause them to lose B vitamins?', options: ['B vitamins leach out into the cooking water', 'Boiling turns them into fat', 'Water turns B12 into Vitamin C', 'Boiling adds calories'], correct: 0, tip: 'Because B vitamins are water-soluble, they dissolve into boiling water.' },
+        { prompt: 'Which cooking method preserves the most water-soluble B vitamins?', options: ['Steaming or stir-frying lightly', 'Boiling for 45 minutes', 'Soaking overnight and discarding water', 'Deep-frying at high heat'], correct: 0, tip: 'Quick, low-water cooking methods like steaming keep B vitamins locked inside the food.' },
+        { prompt: 'If you DO boil vegetables, how can you save the lost B vitamins?', options: ['Use the cooking water in soup or sauce', 'Sprinkle salt on the sink', 'Freeze the empty pot', 'Let the water evaporate in the sun'], correct: 0, tip: 'Using the broth in soups or gravies lets you drink back the B vitamins that leached out.' },
+        { prompt: 'Why should milk (rich in Vitamin B2) be stored away from bright light?', options: ['Light breaks down Riboflavin (B2)', 'Light turns milk into niacin', 'Light removes all calcium', 'Light creates Vitamin B12'], correct: 0, tip: 'That’s why milk comes in opaque or tinted jugs — UV light destroys Riboflavin!' },
+        { prompt: 'Unlike other water-soluble B vitamins, where is B12 stored for several years?', options: ['The liver', 'Skin pores', 'Tooth enamel', 'Hair shafts'], correct: 0, tip: 'Your liver keeps a multi-year reserve of Vitamin B12.' },
+        { prompt: 'How does refining white flour/rice affect its B vitamins?', options: ['It strips most of the natural B vitamins away', 'It doubles the B12 content', 'It makes them fat-soluble', 'It has no effect'], correct: 0, tip: 'Milling removes the bran and germ where B vitamins live, which is why enriched grains add some back.' }
+      ],
+      4: [ // Dungeon 1: Pantry Trial
+        { prompt: 'Which of the following gives the most Vitamin B1 (Thiamine)?', options: ['Sunflower seeds', 'White sugar', 'Corn syrup', 'Olive oil'], correct: 0, tip: 'Just a handful of sunflower seeds provides a huge boost of B1.' },
+        { prompt: 'Which of the following gives the most Vitamin B2 (Riboflavin)?', options: ['Almonds', 'White rice', 'Butter', 'Celery'], correct: 0, tip: 'Almonds, milk, and eggs are standout sources of B2.' },
+        { prompt: 'Which legume is packed with BOTH Folate (B9) and B1?', options: ['Lentils', 'Olive oil', 'Butter', 'Cheese'], correct: 0, tip: 'Beans and lentils are everyday B-vitamin powerhouses.' },
+        { prompt: 'Which of the following gives the most Vitamin B12?', options: ['Clams', 'Apples', 'Oats', 'Cucumbers'], correct: 0, tip: 'Clams, liver, and salmon lead the charts for natural B12.' },
+        { prompt: 'Which fortified pantry flake gives vegans a reliable source of B12?', options: ['Nutritional yeast', 'Sea salt', 'White flour', 'Canola oil'], correct: 0, tip: 'Fortified nutritional yeast gives a cheesy flavor plus B vitamins.' },
+        { prompt: 'Which everyday food contains B6 and is easy to grab on the go?', options: ['Bananas', 'White sugar', 'Butter', 'Iceberg lettuce'], correct: 0, tip: 'Bananas and chickpeas are convenient Vitamin B6 snacks.' }
+      ],
+
+      // Region 2: Cofactor Caverns
+      5: [ // Energy Sparks
+        { prompt: 'Which four B vitamins are the primary "energy spark plugs" for ATP production?', options: ['B1, B2, B3 & B5', 'B7, B9, B12 & D', 'B9 & B12 only', 'B6 & B7 only'], correct: 0, tip: 'B1, B2, B3, and B5 drive the core pathways that turn food into ATP energy.' },
+        { prompt: 'Which B vitamin forms Acetyl-CoA to enter the energy cycle?', options: ['Vitamin B5 (Pantothenic acid)', 'Vitamin B12', 'Vitamin B9', 'Vitamin B7'], correct: 0, tip: 'Coenzyme A (from B5) shuttles fuel from carbs and fats into the Krebs cycle.' },
+        { prompt: 'Which B vitamin is essential specifically for breaking down glucose for quick brain energy?', options: ['Vitamin B1 (Thiamine)', 'Vitamin B7 (Biotin)', 'Vitamin B12', 'Vitamin B9'], correct: 0, tip: 'Your brain burns lots of glucose, making it very sensitive to low Thiamine (B1).' },
+        { prompt: 'Which B vitamin carries electrons as NAD⁺ inside energy-making cells?', options: ['Vitamin B3 (Niacin)', 'Vitamin B5', 'Vitamin B1', 'Vitamin B7'], correct: 0, tip: 'NAD⁺ (from B3) harvests energy from food during over 400 redox reactions.' },
+        { prompt: 'Which B vitamin forms FAD and FMN to ferry electrons into the energy chain?', options: ['Vitamin B2 (Riboflavin)', 'Vitamin B6', 'Vitamin B9', 'Vitamin B12'], correct: 0, tip: 'Riboflavin drives both Complex I (FMN) and Complex II (FAD) of the mitochondria.' },
+        { prompt: 'If you feel tired despite eating enough calories, why might low B vitamins be involved?', options: ['Cells lack cofactors to convert food into ATP', 'B vitamins provide sugar directly', 'They block oxygen from leaving lungs', 'They replace water'], correct: 0, tip: 'Calories are the fuel; B vitamins are the spark plugs that ignite them.' }
+      ],
+      6: [ // Mood & Nerves
+        { prompt: 'Which B vitamin helps build serotonin, dopamine, and GABA?', options: ['Vitamin B6', 'Vitamin B7', 'Vitamin B5', 'Vitamin B1'], correct: 0, tip: 'Vitamin B6 (P5P) is a required helper for making mood and sleep neurotransmitters.' },
+        { prompt: 'Tingling or numbness in hands and feet is a classic sign of low levels of which vitamin?', options: ['Vitamin B12', 'Vitamin B2', 'Vitamin B5', 'Vitamin B3'], correct: 0, tip: 'Low B12 damages the protective myelin coating around peripheral nerves.' },
+        { prompt: 'Which three B vitamins work closely together to support mood and brain health?', options: ['B6, B9 & B12', 'B1, B2 & D', 'B5 & B7 only', 'B3 & Calcium'], correct: 0, tip: 'B6, Folate (B9), and B12 drive both neurotransmitter synthesis and methylation.' },
+        { prompt: 'Which B vitamin is essential for making melatonin (your sleep hormone) from serotonin?', options: ['Vitamin B6', 'Vitamin B1', 'Vitamin B7', 'Vitamin B2'], correct: 0, tip: 'B6 helps convert tryptophan → serotonin → melatonin.' },
+        { prompt: 'Low Vitamin B9 (Folate) is most closely linked to which mood-related concern?', options: ['Low mood & fatigue', 'Instant hyperactivity', 'Neon yellow urine', 'Skin flushing'], correct: 0, tip: 'Folate supports methylation needed to produce mood-regulating brain chemicals.' },
+        { prompt: 'Which vitamin’s deficiency causes nerve inflammation known as Beriberi?', options: ['Vitamin B1 (Thiamine)', 'Vitamin B7 (Biotin)', 'Vitamin B2 (Riboflavin)', 'Vitamin B5'], correct: 0, tip: 'Severe Thiamine (B1) depletion harms both peripheral nerves and the heart.' }
+      ],
+      7: [ // Daily Habits
         { prompt: 'When is generally the best time to take an energizing B-complex?', options: ['Morning with breakfast', 'Right before bedtime', 'Late at night fasting', 'With evening tea only'], correct: 0, tip: 'Taking B vitamins in the morning supports daytime energy and avoids sleep disruption.' },
+        { prompt: 'Why is taking a B-complex with food usually better than on an empty stomach?', options: ['It helps prevent mild stomach upset or nausea', 'It turns B vitamins into protein', 'It stops urine from turning yellow', 'It makes them fat-soluble'], correct: 0, tip: 'Concentrated B vitamins can irritate an empty stomach; a light meal buffers them.' },
         { prompt: 'Why does cooking egg whites help you absorb Biotin (B7)?', options: ['Heat deactivates avidin', 'Heat creates Vitamin B12', 'Raw eggs lose all biotin', 'Heat removes extra fat'], correct: 0, tip: 'Raw egg whites contain avidin, a protein that locks onto biotin and blocks gut absorption.' },
-        { prompt: 'Which form of Vitamin B3 causes the classic warm skin flush?', options: ['Nicotinic acid', 'Niacinamide', 'Methylcobalamin', 'Pantethine'], correct: 0, tip: 'Nicotinic acid widens tiny blood vessels near the skin temporarily; niacinamide is flush-free.' },
-        { prompt: 'Which classic deficiency disease is caused by severe Vitamin B1 lack?', options: ['Beriberi', 'Scurvy', 'Rickets', 'Goiter'], correct: 0, tip: 'Beriberi affects the nerves and heart when thiamine is severely depleted.' },
-        { prompt: 'Which classic deficiency is linked to severe Vitamin B3 lack ("the 3 Ds")?', options: ['Pellagra', 'Beriberi', 'Rickets', 'Scurvy'], correct: 0, tip: 'Pellagra presents with dermatitis, diarrhea, and dementia.' },
-        { prompt: 'Cracked, sore corners of the mouth are a classic sign of low levels of which B vitamin?', options: ['Vitamin B2', 'Vitamin B12', 'Vitamin B5', 'Vitamin B7'], correct: 0, tip: 'Low riboflavin (B2) commonly shows up as cracks at the corners of the mouth and tired eyes.' },
-        { prompt: 'Which B vitamin is stored in the liver for several years?', options: ['Vitamin B12', 'Vitamin B1', 'Vitamin B2', 'Vitamin B6'], correct: 0, tip: 'Because the liver stores a large reserve of B12, deficiency can take years to show up.' },
-        { prompt: 'Which B vitamin helps build serotonin, dopamine, and GABA?', options: ['Vitamin B6', 'Vitamin B7', 'Vitamin B5', 'Vitamin B1'], correct: 0, tip: 'Vitamin B6 works with protein and helps build mood and sleep neurotransmitters.' }
+        { prompt: 'Which common drink habit can slowly interfere with Vitamin B1 (Thiamine) status if heavy?', options: ['Frequent alcohol use', 'Drinking plain water', 'Eating herbal tea', 'Drinking almond milk'], correct: 0, tip: 'Heavy alcohol intake reduces B1 absorption and increases its excretion.' },
+        { prompt: 'What happens if you take a B-complex at night and are sensitive to methylated B vitamins?', options: ['It may feel slightly energizing and disturb sleep', 'It acts as a strong sedative', 'It turns your teeth yellow', 'Nothing is absorbed'], correct: 0, tip: 'Morning dosing aligns B-vitamin energy support with your natural circadian rhythm.' },
+        { prompt: 'Should you split very large doses of water-soluble B vitamins or take them all at once?', options: ['Moderate or split doses are absorbed more efficiently', 'Only mega-doses work', 'They can only be absorbed once a week', 'Take them with coffee only'], correct: 0, tip: 'Gut transporters saturate easily, so moderate doses waste less in urine.' }
       ],
-      3: [
+      19: [ // Key Synergies
+        { prompt: 'Which two B vitamins team up to keep homocysteine in a healthy range?', options: ['B9 (Folate) & B12', 'B1 & B5', 'B2 & B7', 'B3 & B7'], correct: 0, tip: 'Folate and B12 work side-by-side to recycle homocysteine back into methionine.' },
+        { prompt: 'Which B vitamin is required to activate Vitamin B6 into its active P5P form?', options: ['Vitamin B2 (Riboflavin)', 'Vitamin B12', 'Vitamin B1', 'Vitamin B7'], correct: 0, tip: 'Vitamin B2 (as FMN) runs the PNPO enzyme that switches B6 on!' },
+        { prompt: 'Why do B vitamins generally work better together as a B-complex than huge single doses?', options: ['Their pathways depend on each other as cofactors', 'Single B vitamins cannot dissolve', 'They cancel out if taken apart', 'Only B1 works alone'], correct: 0, tip: 'Because B vitamins share metabolic assembly lines, balancing them prevents bottlenecks.' },
+        { prompt: 'If someone takes high-dose Folate (B9) alone, what hidden issue can it mask on a basic blood test?', options: ['A Vitamin B12 deficiency', 'Low Vitamin C', 'High blood sugar', 'Dehydration'], correct: 0, tip: 'Folate can normalize red blood cell size while B12-related nerve damage silently continues.' },
+        { prompt: 'Which B vitamin pairs with B9 and B12 to clear homocysteine down the transsulfuration route?', options: ['Vitamin B6', 'Vitamin B1', 'Vitamin B5', 'Vitamin B7'], correct: 0, tip: 'B6 helps convert homocysteine into cysteine and glutathione.' },
+        { prompt: 'Which mineral works closely alongside B vitamins inside ATP energy reactions?', options: ['Magnesium', 'Sodium', 'Chloride', 'Iodine'], correct: 0, tip: 'ATP must be bound to magnesium (Mg-ATP) to be biologically active.' }
+      ],
+      20: [ // Glow & Signs
+        { prompt: 'Cracked, sore corners of the mouth are a classic sign of low levels of which B vitamin?', options: ['Vitamin B2 (Riboflavin)', 'Vitamin B12', 'Vitamin B5', 'Vitamin B7'], correct: 0, tip: 'Low riboflavin (B2) commonly shows up at the corners of the mouth and tired eyes.' },
+        { prompt: 'Which form of Vitamin B3 causes the classic warm, prickly red skin flush?', options: ['Nicotinic acid', 'Niacinamide', 'Methylcobalamin', 'Pantethine'], correct: 0, tip: 'Nicotinic acid widens tiny blood vessels near the skin temporarily; niacinamide is flush-free.' },
+        { prompt: 'Thinning hair, brittle nails, and a scaly rash around the eyes/mouth point to low:', options: ['Vitamin B7 (Biotin)', 'Vitamin B1', 'Vitamin B2', 'Vitamin B9'], correct: 0, tip: 'Biotin (B7) supports keratin in hair, skin, and nails.' },
+        { prompt: 'Which classic deficiency disease is caused by severe Vitamin B3 lack ("the 3 Ds")?', options: ['Pellagra', 'Beriberi', 'Rickets', 'Scurvy'], correct: 0, tip: 'Pellagra presents with dermatitis, diarrhea, and dementia.' },
+        { prompt: 'A rare "burning feet" sensation during severe deficiency is linked to which B vitamin?', options: ['Vitamin B5 (Pantothenic acid)', 'Vitamin B12', 'Vitamin B3', 'Vitamin B9'], correct: 0, tip: 'Severe B5 depletion historically caused burning/tingling feet.' },
+        { prompt: 'A swollen, magenta-colored tongue and light-sensitive eyes point to low:', options: ['Vitamin B2 (Riboflavin)', 'Vitamin B7', 'Vitamin B5', 'Vitamin B1'], correct: 0, tip: 'Glossitis and photophobia are classic signs of low Riboflavin (B2).' }
+      ],
+      8: [ // Dungeon 2: Cavern Gauntlet
+        { prompt: 'Which classic deficiency disease is caused by severe Vitamin B1 (Thiamine) lack?', options: ['Beriberi', 'Pellagra', 'Scurvy', 'Rickets'], correct: 0, tip: 'Beriberi affects the nerves and heart when thiamine is severely depleted.' },
+        { prompt: 'Which protein in raw egg whites blocks Biotin (B7) absorption?', options: ['Avidin', 'Gluten', 'Casein', 'Collagen'], correct: 0, tip: 'Cooking egg whites deactivates avidin so your gut can absorb biotin.' },
+        { prompt: 'Which B vitamin is flush-free when taken as Niacinamide?', options: ['Vitamin B3', 'Vitamin B2', 'Vitamin B6', 'Vitamin B1'], correct: 0, tip: 'Niacinamide gives B3 benefits without the warm nicotinic acid skin flush.' },
+        { prompt: 'Which B vitamin helps convert food into Acetyl-CoA?', options: ['Vitamin B5', 'Vitamin B7', 'Vitamin B9', 'Vitamin B12'], correct: 0, tip: 'Pantothenic acid (B5) is the core building block of Coenzyme A.' },
+        { prompt: 'Bright neon yellow urine after taking a B-complex is caused by:', options: ['Excess Vitamin B2 (Riboflavin)', 'Vitamin B12', 'Vitamin B1', 'Vitamin B7'], correct: 0, tip: 'Totally harmless — riboflavin has a natural fluorescent yellow pigment.' },
+        { prompt: 'Why do B6, B9, and B12 often appear together in mood & heart formulas?', options: ['They work together on homocysteine & neurotransmitters', 'They are all fat-soluble', 'They block niacin flush', 'They replace magnesium'], correct: 0, tip: 'Together they keep methylation and brain chemistry running smoothly.' }
+      ],
+
+      // Region 3: Methylation Peaks
+      9: [ // Active Forms
         { prompt: 'What is the active coenzyme form of Vitamin B6?', options: ['P5P (PLP)', 'TPP', 'FAD', 'Coenzyme A'], correct: 0, tip: 'P5P (pyridoxal-5′-phosphate) is the active form your body uses directly in >140 reactions.' },
         { prompt: 'What is the active form of Vitamin B9 (Folate)?', options: ['5-MTHF', 'Cyanocobalamin', 'Benfotiamine', 'Riboflavin'], correct: 0, tip: '5-MTHF bypasses several conversion steps required by synthetic folic acid.' },
-        { prompt: 'High-dose Biotin (B7) can temporarily interfere with what?', options: ['Thyroid & cardiac labs', 'Taste receptor balance', 'Skin Vitamin D synthesis', 'Colon water absorption'], correct: 0, tip: 'Biotin interferes with biotin-streptavidin lab assays, so pause high-dose biotin before blood draws if advised.' },
-        { prompt: 'Which two B vitamins recycle homocysteine back into methionine?', options: ['B9 and B12', 'B1 and B5', 'B7 and B3', 'B2 and B7'], correct: 0, tip: 'Active folate (5-MTHF) and methylcobalamin (B12) keep homocysteine in a healthy range.' },
-        { prompt: 'Why is Benfotiamine sometimes chosen over standard Thiamine HCl?', options: ['Higher fat-solubility', 'Prevents niacin flush', 'Replaces Vitamin B12', 'Lower blood absorption'], correct: 0, tip: 'Benfotiamine crosses cell membranes more easily than water-soluble thiamine HCl.' },
-        { prompt: 'Which common diabetes medication can gradually lower Vitamin B12?', options: ['Metformin', 'Ibuprofen', 'Vitamin C', 'Magnesium'], correct: 0, tip: 'Long-term metformin use can reduce B12 absorption in the small intestine.' },
-        { prompt: 'Which active form of Vitamin B1 drives carbohydrate metabolism?', options: ['TPP', 'P5P', 'FAD', '5-MTHF'], correct: 0, tip: 'Thiamine converts into TPP to help cells process glucose for energy.' },
-        { prompt: 'Which lab marker rises early when cellular Vitamin B12 is low?', options: ['Methylmalonic acid', 'Serum Vitamin C', 'Fasting glucose', 'Serum calcium'], correct: 0, tip: 'MMA builds up when mitochondrial Vitamin B12 is insufficient.' }
+        { prompt: 'Which active form of Vitamin B1 drives carbohydrate metabolism?', options: ['TPP (Thiamine pyrophosphate)', 'P5P', 'FAD', '5-MTHF'], correct: 0, tip: 'Thiamine converts into TPP to help cells process glucose for energy.' },
+        { prompt: 'Why is Benfotiamine sometimes chosen over standard Thiamine HCl?', options: ['Higher fat-solubility', 'Prevents niacin flush', 'Replaces Vitamin B12', 'Lower absorption'], correct: 0, tip: 'Benfotiamine crosses cell membranes more easily than water-soluble thiamine HCl.' },
+        { prompt: 'What are the two active coenzyme forms of Vitamin B2 (Riboflavin)?', options: ['FAD & FMN', 'NAD⁺ & NADP⁺', 'TPP & CoA', 'P5P & 5-MTHF'], correct: 0, tip: 'Riboflavin converts into FMN and FAD to power redox enzymes.' },
+        { prompt: 'Which two active forms of Vitamin B12 are ready for immediate cellular use?', options: ['Methylcobalamin & Adenosylcobalamin', 'Folic acid & Niacin', 'Thiamine & Biotin', 'Pyridoxine & Pantethine'], correct: 0, tip: 'Unlike synthetic cyanocobalamin, methyl- and adenosylcobalamin are already bioactive.' }
       ],
-      4: [
+      10: [ // Methylation 101
+        { prompt: 'In simple terms, what is "methylation"?', options: ['Passing tiny chemical tags (methyl groups) to switch molecules on/off', 'Breaking down fat in the stomach', 'Turning water into urine', 'Storing calcium in teeth'], correct: 0, tip: 'Methylation acts like placing tiny sticky notes on DNA, enzymes, and neurotransmitters.' },
+        { prompt: 'Which amino acid builds up in the blood when Folate (B9) or B12 is low?', options: ['Homocysteine', 'Glucose', 'Calcium', 'Cholesterol'], correct: 0, tip: 'Active folate and B12 recycle homocysteine back into methionine.' },
+        { prompt: 'What is the body’s universal "methyl donor" molecule?', options: ['SAMe', 'ATP', 'FAD', 'TPP'], correct: 0, tip: 'SAMe (S-adenosylmethionine) donates methyl groups across hundreds of reactions.' },
+        { prompt: 'Which B vitamin acts as a cofactor to stabilize the MTHFR enzyme?', options: ['Vitamin B2 (FAD)', 'Vitamin B1', 'Vitamin B7', 'Vitamin B5'], correct: 0, tip: 'FAD (from B2) stabilizes MTHFR, especially in people with common C677T variants.' },
+        { prompt: 'Which B vitamin recycles homocysteine down the transsulfuration path toward glutathione?', options: ['Vitamin B6 (P5P)', 'Vitamin B1', 'Vitamin B3', 'Vitamin B7'], correct: 0, tip: 'P5P powers CBS to turn homocysteine into cysteine for antioxidant defense.' },
+        { prompt: 'Which nutrient (not technically a B vitamin) provides a backup methyl pathway via BHMT?', options: ['Choline / Betaine (TMG)', 'Vitamin C', 'Vitamin D', 'Iron'], correct: 0, tip: 'Betaine (from choline) can remethylate homocysteine independently of folate and B12.' }
+      ],
+      11: [ // Drug & Lab Notes
+        { prompt: 'High-dose Biotin (B7) can temporarily interfere with what?', options: ['Thyroid & cardiac blood labs', 'Taste receptor balance', 'Skin Vitamin D synthesis', 'Colon water absorption'], correct: 0, tip: 'Biotin interferes with biotin-streptavidin lab assays, so pause high-dose biotin before blood draws if advised.' },
+        { prompt: 'Which common diabetes medication can gradually lower Vitamin B12?', options: ['Metformin', 'Ibuprofen', 'Vitamin C', 'Magnesium'], correct: 0, tip: 'Long-term metformin use can reduce B12 absorption in the small intestine.' },
+        { prompt: 'Why can long-term acid-blocking PPI medications lower Vitamin B12?', options: ['Stomach acid is needed to release B12 from food protein', 'PPIs destroy B12 in the liver', 'PPIs turn B12 into niacin', 'PPIs block fat digestion'], correct: 0, tip: 'Without stomach acid, food-bound B12 cannot detach cleanly to bind Intrinsic Factor.' },
+        { prompt: 'Which laughing gas used in dental/medical procedures rapidly inactivates Vitamin B12?', options: ['Nitrous oxide', 'Oxygen', 'Nitrogen', 'Helium'], correct: 0, tip: 'Nitrous oxide oxidizes the cobalt atom inside B12, temporarily shutting down MTR.' },
+        { prompt: 'Why should someone on high-dose inactive Pyridoxine (B6) watch for tingling fingers?', options: ['Excess inactive B6 can paradoxically cause nerve symptoms', 'It turns into B12', 'It causes niacin flush', 'It lowers iron instantly'], correct: 0, tip: 'Very high pyridoxine HCl doses can inhibit PDXK and cause sensory neuropathy.' },
+        { prompt: 'Which B vitamin is commonly checked alongside labs if someone has chronic heavy alcohol use?', options: ['Vitamin B1 (Thiamine)', 'Vitamin B7 (Biotin)', 'Vitamin B5', 'Vitamin D'], correct: 0, tip: 'Acute Thiamine (B1) depletion can cause serious neurological symptoms (Wernicke encephalopathy).' }
+      ],
+      21: [ // Lab Reading
+        { prompt: 'Which lab marker rises early when cellular Vitamin B12 is low?', options: ['Methylmalonic acid (MMA)', 'Serum Vitamin C', 'Fasting glucose', 'Serum calcium'], correct: 0, tip: 'MMA builds up when mitochondrial adenosylcobalamin (B12) is insufficient.' },
+        { prompt: 'If BOTH homocysteine and MMA are high, which vitamin is most likely low?', options: ['Vitamin B12', 'Vitamin B1', 'Vitamin B5', 'Vitamin B7'], correct: 0, tip: 'B12 deficiency raises both homocysteine and MMA; folate deficiency raises only homocysteine.' },
+        { prompt: 'If homocysteine is high but MMA is completely normal, which vitamin is more likely low?', options: ['Vitamin B9 (Folate)', 'Vitamin B12', 'Vitamin B7', 'Vitamin B1'], correct: 0, tip: 'Folate works on homocysteine (MTR) but does not participate in the MMA (MUT) pathway.' },
+        { prompt: 'What does an elevated MCV (abnormally large red blood cells) often suggest?', options: ['Low B12 or low Folate (B9)', 'Low Vitamin C', 'High Vitamin B2', 'Low sodium'], correct: 0, tip: 'Both B9 and B12 are needed for DNA copying during red blood cell maturation.' },
+        { prompt: 'Why can a basic "serum B12" blood test sometimes look normal even when cells are low?', options: ['Most serum B12 is bound to inactive haptocorrin', 'B12 only lives in bone', 'B12 cannot enter blood', 'Serum tests measure Vitamin B1'], correct: 0, tip: 'Checking active B12 (holotranscobalamin) or MMA gives a clearer functional picture.' },
+        { prompt: 'Which blood marker measures B6-related metabolism inside red blood cells?', options: ['Plasma P5P (PLP)', 'Ferritin', 'Uric acid', 'Creatinine'], correct: 0, tip: 'Direct plasma PLP reflects active Vitamin B6 status.' }
+      ],
+      22: [ // Methyl Myths
+        { prompt: 'Does everyone with an MTHFR variant get zero benefit from leafy-green food folate?', options: ['No — natural food folate still works well', 'Yes, they cannot eat greens', 'Yes, folate becomes toxic', 'Only Vitamin C works'], correct: 0, tip: 'MTHFR slows conversion slightly; it does not completely shut down folate metabolism.' },
+        { prompt: 'Is "folic acid" the exact same molecule as natural "5-MTHF (L-methylfolate)"?', options: ['No — folic acid is synthetic and needs conversion steps', 'Yes, they are identical', 'Folic acid is a form of B12', '5-MTHF is fat-soluble'], correct: 0, tip: 'Folic acid requires DHFR and MTHFR steps before becoming active 5-MTHF.' },
+        { prompt: 'Is the warm red "niacin flush" a dangerous allergic reaction?', options: ['No — it is a harmless, temporary widening of skin blood vessels', 'Yes, it destroys nerves', 'Yes, it means liver failure', 'It comes from Vitamin B2'], correct: 0, tip: 'Nicotinic acid triggers harmless prostaglandins in the skin for 15–45 minutes.' },
+        { prompt: 'Is "more methylated B vitamins" always better for everyone?', options: ['No — high doses can make some people feel wired or anxious', 'Yes, mega-doses are always best', 'Methylated B vitamins cannot be overdosed', 'They only cause sleepiness'], correct: 0, tip: 'Matching dose to individual need avoids overstimulation.' },
+        { prompt: 'Does Vitamin B12 come from animals themselves, or from microbes?', options: ['Bacteria/microbes make it, and animals accumulate it', 'Cows synthesize it in sunlight', 'Plants make it in roots', 'Minerals turn into B12'], correct: 0, tip: 'Only microorganisms synthesize B12; animals store it in meat, eggs, and dairy.' },
+        { prompt: 'Can a B-vitamin supplement replace eating protein, carbs, and fats for calories?', options: ['No — B vitamins have zero calories', 'Yes, completely', 'Only if taken at night', 'Yes, if mixed with water'], correct: 0, tip: 'They unlock energy from real food; they are not fuel themselves.' }
+      ],
+      12: [ // Dungeon 3: Homocysteine Crypt
+        { prompt: 'Which active folate form bypasses DHFR and MTHFR?', options: ['5-MTHF (L-methylfolate)', 'Folic acid', 'Biotin', 'Niacin'], correct: 0, tip: '5-MTHF is already methylated and ready for the methionine synthase cycle.' },
+        { prompt: 'Which B vitamin is required to turn homocysteine back into methionine alongside folate?', options: ['Methylcobalamin (B12)', 'Thiamine (B1)', 'Biotin (B7)', 'Pantothenic acid (B5)'], correct: 0, tip: 'B12 hands the methyl group from 5-MTHF to homocysteine.' },
+        { prompt: 'High-dose Biotin (B7) can skew which type of lab test?', options: ['Streptavidin-biotin assays (like thyroid/troponin)', 'Basic urine color strips', 'Blood pressure cuffs', 'X-rays'], correct: 0, tip: 'Always pause high-dose biotin before blood draws if your clinician recommends it.' },
+        { prompt: 'Which marker is uniquely elevated in B12 deficiency (not pure folate deficiency)?', options: ['Methylmalonic acid (MMA)', 'Homocysteine', 'Blood glucose', 'Calcium'], correct: 0, tip: 'MMA builds up when mitochondrial B12 cannot convert methylmalonyl-CoA.' },
+        { prompt: 'Which medication pair is most notorious for lowering B12 over years?', options: ['Metformin & PPIs', 'Vitamin C & Zinc', 'Magnesium & D3', 'Water & electrolytes'], correct: 0, tip: 'Both reduced stomach acid and metformin reduce intestinal B12 absorption.' },
+        { prompt: 'Which B2 cofactor helps stabilize MTHFR?', options: ['FAD', 'TPP', 'CoA', 'NAD⁺'], correct: 0, tip: 'FAD stabilizes the MTHFR enzyme structure.' }
+      ],
+
+      // Region 4: Boss Citadel
+      13: [ // Gut Transporters
         { prompt: 'Which gut protein is required to absorb natural Vitamin B12?', options: ['Intrinsic Factor', 'Myrosinase', 'Avidin', 'Hepcidin'], correct: 0, tip: 'Stomach parietal cells secrete Intrinsic Factor, which binds B12 for absorption via cubam in the ileum.' },
-        { prompt: 'Which B2 cofactor stabilizes MTHFR and runs ETC Complex II?', options: ['FAD', 'NAD⁺', 'TPP', 'CoA'], correct: 0, tip: 'FAD is bound to succinate dehydrogenase (Complex II) and supports MTHFR enzyme stability.' },
-        { prompt: 'Which active B12 forms drive MTR and mitochondrial MUT?', options: ['Methyl & Adenosyl', 'Cyano & Hydroxo', 'Folic & Niacinamide', 'Benfo & P5P'], correct: 0, tip: 'Methylcobalamin handles cytosolic MTR; adenosylcobalamin handles mitochondrial MUT.' },
-        { prompt: 'Which rate-limiting enzyme powers the NAD⁺ salvage pathway?', options: ['NAMPT', 'CBS', 'COMT', 'PDXK'], correct: 0, tip: 'NAMPT converts nicotinamide + PRPP into NMN in the salvage pathway.' },
         { prompt: 'Which gut transporter is shared by Vitamin B5 and Vitamin B7?', options: ['SMVT (SLC5A6)', 'PCFT (SLC46A1)', 'RFC (SLC19A1)', 'THTR1 (SLC19A2)'], correct: 0, tip: 'The sodium-dependent multivitamin transporter (SMVT) imports both B5 and B7.' },
         { prompt: 'Which transporter family imports riboflavin (Vitamin B2)?', options: ['RFVT1–3', 'PCFT', 'Cubam', 'DMT1'], correct: 0, tip: 'RFVT3 handles apical gut uptake, while RFVT1 and RFVT2 distribute B2 to tissues.' },
-        { prompt: 'Which B2 cofactor is required by PNPO to activate B6 into P5P?', options: ['FMN', 'CoA', 'TPP', '5-MTHF'], correct: 0, tip: 'FMN powers pyridoxine/pyridoxamine 5′-phosphate oxidase (PNPO), linking B2 status to B6 activation.' },
-        { prompt: 'Which apical gut transporter imports dietary folate at acidic pH?', options: ['PCFT (SLC46A1)', 'SMVT (SLC5A6)', 'THTR2 (SLC19A3)', 'CTR1 (SLC31A1)'], correct: 0, tip: 'PCFT absorbs folate in the mildly acidic upper small intestine.' }
+        { prompt: 'Which apical gut transporter imports dietary folate at acidic pH?', options: ['PCFT (SLC46A1)', 'SMVT (SLC5A6)', 'THTR2 (SLC19A3)', 'CTR1 (SLC31A1)'], correct: 0, tip: 'PCFT absorbs folate in the mildly acidic upper small intestine.' },
+        { prompt: 'Which two transporters handle intestinal and cellular Thiamine (B1) uptake?', options: ['THTR1 (SLC19A2) & THTR2 (SLC19A3)', 'RFVT1 & RFVT2', 'SMVT & PCFT', 'Cubam & Megalin'], correct: 0, tip: 'THTR1 and THTR2 transport free thiamine across cell membranes.' },
+        { prompt: 'Where in the small intestine is the IF–B12 complex absorbed by cubam?', options: ['Terminal ileum', 'Duodenum', 'Stomach lining', 'Rectum'], correct: 0, tip: 'Intrinsic Factor protects B12 all the way to the terminal ileum.' }
+      ],
+      14: [ // ETC & TCA Cycle
+        { prompt: 'Which B2 cofactor stabilizes MTHFR and runs ETC Complex II?', options: ['FAD', 'NAD⁺', 'TPP', 'CoA'], correct: 0, tip: 'FAD is covalently bound to succinate dehydrogenase (Complex II).' },
+        { prompt: 'Which B3 cofactor feeds electrons directly into ETC Complex I?', options: ['NADH', 'FADH₂', 'TPP', 'Biotin'], correct: 0, tip: 'Complex I oxidizes NADH (from B3) to pump protons across the mitochondrial membrane.' },
+        { prompt: 'Which B2 cofactor sits inside ETC Complex I alongside iron-sulfur clusters?', options: ['FMN', 'FAD', 'CoA', '5-MTHF'], correct: 0, tip: 'FMN accepts the initial pair of electrons from NADH in Complex I.' },
+        { prompt: 'Which two B1-dependent enzymes sit at the entry and midpoint of the TCA cycle?', options: ['PDH & α-KGDH', 'MTHFR & MTR', 'CBS & COMT', 'NAMPT & PARP'], correct: 0, tip: 'TPP drives pyruvate dehydrogenase (PDH) and alpha-ketoglutarate dehydrogenase.' },
+        { prompt: 'Which B5-derived molecule carries 2-carbon acetyl units into the TCA cycle?', options: ['Acetyl-CoA', 'NAD⁺', 'FMN', 'SAMe'], correct: 0, tip: 'Acetyl-CoA condenses with oxaloacetate to form citrate.' },
+        { prompt: 'Which active B12 form converts methylmalonyl-CoA into the TCA intermediate succinyl-CoA?', options: ['Adenosylcobalamin', 'Methylcobalamin', 'Cyanocobalamin', 'Folic acid'], correct: 0, tip: 'Mitochondrial MUT uses adenosylcobalamin to feed odd-chain fats into the TCA cycle.' }
+      ],
+      15: [ // Clinical Cases
+        { prompt: 'A vegan with tingling toes and normal iron labs most likely needs evaluation for:', options: ['Vitamin B12 deficiency', 'Excess Vitamin B2', 'Low Vitamin B5', 'High Biotin'], correct: 0, tip: 'Natural B12 is only in animal foods; tingling nerves signal myelin involvement.' },
+        { prompt: 'Someone drinking raw egg-white shakes daily develops a scaly eye rash and hair thinning. Culprit?', options: ['Avidin binding Biotin (B7)', 'Excess Niacin', 'Low Vitamin B12', 'High Vitamin B2'], correct: 0, tip: 'Raw egg white avidin locks tightly onto Biotin (B7) in the gut.' },
+        { prompt: 'A patient on high-dose Biotin gets bizarrely abnormal thyroid labs with zero symptoms. Why?', options: ['Biotin skewed the lab assay', 'Biotin destroyed the thyroid', 'Biotin turned into T3', 'Biotin blocked iodine'], correct: 0, tip: 'Biotin interferes with biotin-streptavidin immunoassay platforms.' },
+        { prompt: 'Memory confusion, unsteady gait, and eye movement issues in chronic alcohol use suggest acute:', options: ['Vitamin B1 (Thiamine) depletion', 'Vitamin B7 excess', 'Vitamin B2 flush', 'Vitamin B5 deficiency'], correct: 0, tip: 'Wernicke encephalopathy is a medical emergency requiring urgent thiamine.' },
+        { prompt: 'A patient develops sensory neuropathy despite high serum B6 while taking mega-dose pyridoxine HCl. Why?', options: ['Inactive pyridoxine can paradoxically inhibit PDXK', 'Pyridoxine turns into B12', 'It causes niacin flush', 'It lowers iron'], correct: 0, tip: 'High-dose inactive pyridoxine can cause functional neuronal B6 deficiency.' },
+        { prompt: 'A warm, prickly red chest flush 20 minutes after taking a B-complex points to:', options: ['Nicotinic acid (B3)', 'Riboflavin (B2)', 'Biotin (B7)', 'Folate (B9)'], correct: 0, tip: 'Classic harmless nicotinic acid flush; switch to niacinamide if uncomfortable.' }
+      ],
+      23: [ // Rate-Limiting Steps
+        { prompt: 'Which rate-limiting enzyme powers the NAD⁺ salvage pathway?', options: ['NAMPT', 'CBS', 'COMT', 'PDXK'], correct: 0, tip: 'NAMPT converts nicotinamide + PRPP into NMN in the salvage pathway.' },
+        { prompt: 'Which B2 cofactor is required by PNPO to activate B6 into P5P?', options: ['FMN', 'CoA', 'TPP', '5-MTHF'], correct: 0, tip: 'FMN powers pyridoxine/pyridoxamine 5′-phosphate oxidase (PNPO).' },
+        { prompt: 'Which enzyme is stabilized by FAD (Vitamin B2) to produce 5-MTHF?', options: ['MTHFR', 'NAMPT', 'SMVT', 'PDH'], correct: 0, tip: 'MTHFR requires FAD to convert 5,10-MTHF into 5-MTHF.' },
+        { prompt: 'Which enzyme converts dietary pyridoxine into PNP before PNPO acts?', options: ['PDXK (pyridoxal kinase)', 'CBS', 'MUT', 'MTR'], correct: 0, tip: 'PDXK phosphorylates B6 vitamers using ATP and zinc/magnesium.' },
+        { prompt: 'Which enzyme is required for synthetic folic acid to enter the folate cycle?', options: ['DHFR (dihydrofolate reductase)', 'NAMPT', 'SMVT', 'THTR1'], correct: 0, tip: 'DHFR is the slow initial step reducing synthetic folic acid to DHF and THF.' },
+        { prompt: 'Which B12-dependent cytosolic enzyme remethylates homocysteine to methionine?', options: ['MTR (methionine synthase)', 'MUT', 'CBS', 'MTHFR'], correct: 0, tip: 'MTR uses methylcobalamin to transfer the methyl group from 5-MTHF to homocysteine.' }
+      ],
+      24: [ // Deep Pathways
+        { prompt: 'Which pathway uses Vitamin B6 (P5P) to convert homocysteine into cysteine and glutathione?', options: ['Transsulfuration (CBS / CSE)', 'NAD⁺ salvage', 'Glycolysis', 'Beta-oxidation'], correct: 0, tip: 'CBS and CSE are both P5P-dependent enzymes on the transsulfuration route.' },
+        { prompt: 'Which cofactor is essential for carboxylase enzymes like pyruvate carboxylase?', options: ['Vitamin B7 (Biotin)', 'Vitamin B1 (TPP)', 'Vitamin B3 (NAD⁺)', 'Vitamin B12'], correct: 0, tip: 'Biotin drives 5 human carboxylase enzymes moving CO₂ units.' },
+        { prompt: 'Which pathway relies on TPP (B1) to make ribose-5-phosphate and NADPH?', options: ['Pentose phosphate pathway (transketolase)', 'Urea cycle', 'Beta-oxidation', 'Heme degradation'], correct: 0, tip: 'Erythrocyte transketolase activity is a classic functional test of B1 status.' },
+        { prompt: 'Which enzyme consumes a large share of daily SAMe methyl groups to build creatine?', options: ['GAMT', 'MTR', 'PDH', 'NAMPT'], correct: 0, tip: 'GAMT uses ~40–45% of daily SAMe, making creatine methyl-sparing.' },
+        { prompt: 'Which B-vitamin cofactor helps recycle oxidized BH2 back to BH4?', options: ['Folate / NADPH (via DHFR)', 'Biotin', 'Pantothenic acid', 'Thiamine'], correct: 0, tip: 'Reduced BH4 is essential for nitric oxide and dopamine/serotonin synthesis.' },
+        { prompt: 'Which enzyme does B2 (FAD) power to neutralize oxidized glutathione back to reduced GSH?', options: ['Glutathione reductase (GSR)', 'CBS', 'COMT', 'MTR'], correct: 0, tip: 'GSR requires FAD (B2) and NADPH (B3) to maintain cellular antioxidant capacity.' }
+      ],
+      16: [ // Boss Citadel: Citadel Core BOSS
+        { prompt: 'BOSS: Which active B12 forms drive MTR (cytosol) and MUT (mitochondria)?', options: ['Methyl & Adenosyl', 'Cyano & Hydroxo', 'Folic & Niacinamide', 'Benfo & P5P'], correct: 0, tip: 'Methylcobalamin handles cytosolic MTR; adenosylcobalamin handles mitochondrial MUT.' },
+        { prompt: 'BOSS: Which transporter pair handles B5/B7 and dietary folate uptake?', options: ['SMVT (B5/B7) & PCFT (folate)', 'RFVT & Cubam', 'THTR1 & DMT1', 'CTR1 & ZIP4'], correct: 0, tip: 'SMVT (SLC5A6) imports B5 & B7; PCFT (SLC46A1) imports dietary folate.' },
+        { prompt: 'BOSS: Which B2-derived cofactors power Complex I and Complex II?', options: ['FMN (Complex I) & FAD (Complex II)', 'NAD⁺ & CoA', 'TPP & P5P', 'Biotin & 5-MTHF'], correct: 0, tip: 'FMN and FAD sit at the core of mitochondrial electron entry.' },
+        { prompt: 'BOSS: Which rate-limiting enzyme powers NAD⁺ salvage from nicotinamide?', options: ['NAMPT', 'DHFR', 'PDXK', 'PNPO'], correct: 0, tip: 'NAMPT converts NAM + PRPP into NMN.' },
+        { prompt: 'BOSS: Elevated homocysteine + elevated MMA + normal folate points directly to:', options: ['Vitamin B12 deficiency', 'Vitamin B1 deficiency', 'Vitamin B2 excess', 'High Biotin'], correct: 0, tip: 'MMA rises specifically when mitochondrial adenosylcobalamin is lacking.' },
+        { prompt: 'BOSS: Why does B2 status indirectly control Vitamin B6 activation?', options: ['FMN (B2) powers PNPO to convert B6 into P5P', 'B2 dissolves B6 in fat', 'B2 blocks B6 excretion', 'B2 turns into B6'], correct: 0, tip: 'Linking B2 → FMN → PNPO → P5P highlights how tightly the B-complex works together.' }
       ]
     };
 
-    const QUESTIONS = LEVELS.flatMap((lv, lvIdx) => {
-      const bank = QUESTION_SEEDS_BY_REGION[lv.region] || QUESTION_SEEDS_BY_REGION[1];
-      return Array.from({ length: 6 }, (_, i) => {
-        const seed = bank[(lvIdx + i) % bank.length];
-        return {
-          id: `lv${lv.id}_q${i + 1}`,
-          level: lv.id,
-          prompt: seed.prompt,
-          options: [...seed.options],
-          correct: seed.correct,
-          tip: seed.tip
-        };
-      });
+    const QUESTIONS = LEVELS.flatMap((lv) => {
+      const bank = LEVEL_QUESTIONS[lv.id] || LEVEL_QUESTIONS[1];
+      return bank.map((seed, i) => ({
+        id: `lv${lv.id}_q${i + 1}`,
+        level: lv.id,
+        prompt: seed.prompt,
+        options: [...seed.options],
+        correct: seed.correct,
+        tip: seed.tip
+      }));
     });
 
     const STORAGE_KEY = 'b_complex_quest_save_v1';
@@ -1243,7 +1399,7 @@
               <span class="text-xs font-mono font-bold text-lime-400">Food #${(this.foodIdx % FOOD_QUIZ_BANK.length) + 1}</span>
             </div>
             <div class="p-5 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 text-center">
-              <p class="font-display text-base font-bold">Which food is richest in <span class="text-lime-400">${q.b}</span>?</p>
+              <p class="font-display text-base font-bold">Which of the following gives the most <span class="text-lime-400">${q.b}</span>?</p>
             </div>
             <div class="space-y-2">
               ${q.opts.map((opt, idx) => {
