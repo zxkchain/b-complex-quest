@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>B-Complex Quest — B-Vitamin RPG Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            night: {
+              950: '#070b14',
+              900: '#0f172a',
+              850: '#152036',
+              800: '#1e293b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body { overscroll-behavior-y: contain; font-family: 'Inter', system-ui, sans-serif; }
+    .game-btn {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .game-btn:active:not(:disabled) {
+      transform: translateY(3px) scale(0.985);
+    }
+    .pop-in {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .shake {
+      animation: shake 0.32s ease-in-out;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .glow-gold {
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.35);
+    }
+    .path-node-active {
+      animation: nodePulse 2.2s ease-in-out infinite;
+    }
+    @keyframes nodePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5), 0 10px 24px rgba(245, 158, 11, 0.25); }
+      50% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0), 0 12px 28px rgba(245, 158, 11, 0.35); }
+    }
+    .chest-bounce {
+      animation: chestBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes chestBounce {
+      0% { transform: scale(0.6) rotate(-8deg); opacity: 0; }
+      60% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .node-3d {
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.28), 0 12px 24px rgba(0, 0, 0, 0.25);
+    }
+    .node-3d:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.2rem); }
+    .bottom-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .glass { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-night-950 dark:text-slate-100 min-h-screen antialiased">
+
+  <div id="app" class="max-w-lg mx-auto min-h-screen flex flex-col relative bg-slate-50 dark:bg-night-950 shadow-2xl shadow-black/30">
+
+    <!-- Top Game HUD Header -->
+    <header class="sticky top-0 z-40 glass bg-white/85 dark:bg-night-950/85 border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-2.5 flex items-center justify-between gap-2">
+      <button onclick="game.navigate('profile')" class="flex items-center gap-2.5 text-left game-btn min-w-0 flex-1">
+        <div id="hud-avatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/25 font-display font-bold text-sm shrink-0">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="min-w-0 flex-1 max-w-[155px]">
+          <div class="flex items-center justify-between gap-1.5">
+            <h1 id="hud-username" class="font-display text-xs font-bold tracking-tight leading-none truncate">Hero</h1>
+            <span id="hud-level" class="text-[10px] font-extrabold font-mono text-amber-500 shrink-0">LV 1</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-1.5">
+            <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="hud-rank" class="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-0.5 truncate">Novice Spark</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[11px] font-bold font-mono">
+          <i class="fa-solid fa-star text-[9px]"></i>
+          <span id="hud-stars">0/72</span>
+        </div>
+        <button onclick="game.toggleSound()" aria-label="Toggle Sound" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 game-btn">
+          <i id="sound-icon" class="fa-solid fa-volume-high text-xs"></i>
+        </button>
+        <button onclick="game.toggleTheme()" aria-label="Toggle Theme" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 game-btn">
+          <i id="theme-icon" class="fa-solid fa-moon text-xs"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Screen -->
+    <main id="main-content" class="flex-1 px-4 pt-4 pb-safe"></main>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+      <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 w-full max-w-xs shadow-2xl pop-in">
+        <h3 id="confirm-title" class="font-display text-lg font-bold">Confirm</h3>
+        <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mt-1.5"></p>
+        <div class="flex gap-2.5 mt-5">
+          <button onclick="game.closeConfirm()" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 game-btn">Cancel</button>
+          <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white game-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Treasure Chest Reward Modal -->
+    <div id="chest-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div class="bg-gradient-to-b from-slate-900 to-amber-950/80 border-2 border-amber-400/60 rounded-3xl p-6 w-full max-w-xs text-center text-white shadow-2xl chest-bounce">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-600 flex items-center justify-center text-4xl text-slate-950 shadow-xl glow-gold mb-3">
+          <i class="fa-solid fa-treasure-chest"></i>
+        </div>
+        <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">Dungeon Chest Unlocked</span>
+        <h3 id="chest-title" class="font-display text-2xl font-bold mt-1">Ancient B-Vault</h3>
+        <p id="chest-desc" class="text-xs text-slate-300 mt-1">You conquered the dungeon and claimed its stash!</p>
+        <div class="mt-4">
+          <div class="p-4 rounded-2xl bg-black/35 border border-amber-400/30">
+            <p id="chest-xp" class="text-2xl font-extrabold font-mono text-amber-300">+80</p>
+            <p class="text-[10px] uppercase font-bold text-slate-300">Bonus XP</p>
+          </div>
+        </div>
+        <button onclick="game.closeChestModal()" class="mt-5 w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-display font-bold text-sm game-btn">Claim XP</button>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 glass bg-white/90 dark:bg-night-950/90 border-t border-slate-200/80 dark:border-slate-800/80 bottom-safe">
+      <div class="grid grid-cols-4 h-16 px-1">
+        <button data-nav="map" onclick="game.navigate('map')" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl game-btn text-amber-500">
+          <i class="fa-solid fa-map-location-dot text-sm"></i>
+          <span class="text-[10px] font-bold">Quest</span>
+        </button>
+        <button data-nav="practice" onclick="game.navigate('practice')" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl game-btn text-slate-500 dark:text-slate-400">
+          <i class="fa-solid fa-gamepad text-sm"></i>
+          <span class="text-[10px] font-bold">Practice</span>
+        </button>
+        <button data-nav="codex" onclick="game.navigate('codex')" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl game-btn text-slate-500 dark:text-slate-400">
+          <i class="fa-solid fa-book-open text-sm"></i>
+          <span class="text-[10px] font-bold">Codex</span>
+        </button>
+        <button data-nav="profile" onclick="game.navigate('profile')" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl game-btn text-slate-500 dark:text-slate-400">
+          <i class="fa-solid fa-shield-halved text-sm"></i>
+          <span class="text-[10px] font-bold">Hero</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * B-COMPLEX QUEST — 12 LEVELS, 108 QUESTIONS (ZERO-TO-EXPERT)
+     * =========================================================================
+     */
+    const REGIONS = [
+      {
+        id: 1,
+        name: 'Sprout Meadows',
+        subtitle: 'Zero-to-Hero Basics & Foods',
+        gradient: 'from-emerald-600 via-teal-600 to-green-700',
+        pathBg: 'from-emerald-950/90 via-teal-950/85 to-slate-950',
+        border: 'border-emerald-500/35',
+        accent: 'text-emerald-300',
+        dotColor: '#34d399',
+        orbA: 'bg-emerald-400/20',
+        orbB: 'bg-lime-300/15',
+        icon: 'fa-seedling',
+        decorIcons: ['fa-leaf', 'fa-clover', 'fa-sun', 'fa-wheat-awn'],
+        levels: [1, 2, 3, 17, 18, 4]
+      },
+      {
+        id: 2,
+        name: 'Cofactor Caverns',
+        subtitle: 'Sparks, Stress, Mood & Glow',
+        gradient: 'from-cyan-600 via-sky-700 to-blue-800',
+        pathBg: 'from-cyan-950/90 via-sky-950/85 to-slate-950',
+        border: 'border-cyan-500/35',
+        accent: 'text-cyan-300',
+        dotColor: '#38bdf8',
+        orbA: 'bg-cyan-400/20',
+        orbB: 'bg-blue-400/20',
+        icon: 'fa-gem',
+        decorIcons: ['fa-bolt', 'fa-gem', 'fa-droplet', 'fa-sparkles'],
+        levels: [5, 6, 7, 19, 20, 8]
+      },
+      {
+        id: 3,
+        name: 'Methylation Peaks',
+        subtitle: 'Forms, Labs & Homocysteine',
+        gradient: 'from-violet-600 via-purple-700 to-fuchsia-800',
+        pathBg: 'from-violet-950/90 via-purple-950/85 to-slate-950',
+        border: 'border-violet-500/35',
+        accent: 'text-violet-300',
+        dotColor: '#c084fc',
+        orbA: 'bg-fuchsia-400/20',
+        orbB: 'bg-violet-400/20',
+        icon: 'fa-mountain',
+        decorIcons: ['fa-flask', 'fa-star', 'fa-cloud', 'fa-moon'],
+        levels: [9, 10, 11, 21, 22, 12]
+      },
+      {
+        id: 4,
+        name: 'Boss Citadel',
+        subtitle: 'Transporters, ETC & Grandmaster',
+        gradient: 'from-amber-600 via-orange-700 to-rose-800',
+        pathBg: 'from-amber-950/90 via-rose-950/85 to-slate-950',
+        border: 'border-amber-500/40',
+        accent: 'text-amber-300',
+        dotColor: '#fbbf24',
+        orbA: 'bg-amber-400/20',
+        orbB: 'bg-rose-500/20',
+        icon: 'fa-crown',
+        decorIcons: ['fa-fire', 'fa-shield-halved', 'fa-atom', 'fa-crown'],
+        levels: [13, 14, 15, 23, 24, 16]
+      }
+    ];
+
+    const SHOP_ITEMS = [
+      // Hero Icons (unlockable for avatar selector)
+      { id: 'icon_dragon', type: 'icon', name: 'Dragon Badge', icon: 'fa-dragon', bg: 'from-rose-500 to-amber-500', price: 120, desc: 'Mythic B-Vitamin guardian emblem.' },
+      { id: 'icon_rocket', type: 'icon', name: 'Rocket Spark', icon: 'fa-rocket', bg: 'from-sky-500 to-indigo-600', price: 100, desc: 'Blast off with ATP energy.' },
+      { id: 'icon_gem', type: 'icon', name: 'Cobalt Gem', icon: 'fa-gem', bg: 'from-fuchsia-500 to-violet-600', price: 150, desc: 'Inspired by Vitamin B12’s cobalt core.' },
+      { id: 'icon_phoenix', type: 'icon', name: 'Solar Phoenix', icon: 'fa-feather-pointed', bg: 'from-orange-500 to-red-600', price: 180, desc: 'Rise again with endless energy.' },
+      { id: 'icon_wand', type: 'icon', name: 'Coenzyme Wand', icon: 'fa-wand-magic-sparkles', bg: 'from-violet-500 to-fuchsia-500', price: 140, desc: 'Spark enzyme reactions.' },
+      // Hats (worn by interactive Hero SVG)
+      { id: 'hat_cap', type: 'hat', name: 'Quest Cap', price: 40, color: '#f59e0b', desc: 'Sporty amber cap for daily studying.' },
+      { id: 'hat_wizard', type: 'hat', name: 'Coenzyme Wizard', price: 90, color: '#7c3aed', desc: 'Channel deep biochemistry magic.' },
+      { id: 'hat_crown', type: 'hat', name: 'Golden Crown', price: 180, color: '#fbbf24', desc: 'Crown of a true B-Complex Grandmaster.' },
+      { id: 'hat_grad', type: 'hat', name: 'Scholar Cap', price: 110, color: '#1e293b', desc: 'Earned by true B-vitamin students.' },
+      { id: 'hat_halo', type: 'hat', name: 'Radiant Halo', price: 200, color: '#fef08a', desc: 'Pure golden B2 glow.' },
+      { id: 'hat_phones', type: 'hat', name: 'Focus Phones', price: 95, color: '#38bdf8', desc: 'Lock in for Boss quizzes.' },
+      // Outfits (worn by interactive Hero SVG)
+      { id: 'outfit_lab', type: 'outfit', name: 'Lab Coat', price: 60, color: '#f8fafc', desc: 'Crisp white scientist coat.' },
+      { id: 'outfit_emerald', type: 'outfit', name: 'Folate Tunic', price: 80, color: '#10b981', desc: 'Leafy-green tunic of B9 power.' },
+      { id: 'outfit_cape', type: 'outfit', name: 'Hero Cape', price: 140, color: '#ef4444', desc: 'Crimson cape for Boss Slayers.' },
+      { id: 'outfit_cyber', type: 'outfit', name: 'Cyber Armor', price: 165, color: '#06b6d4', desc: 'Neon-cyan mitochondrial plating.' },
+      { id: 'outfit_royal', type: 'outfit', name: 'Royal Robe', price: 190, color: '#6d28d9', desc: 'Velvet robe of the Grandmaster.' },
+      // Accessories (worn by interactive Hero SVG)
+      { id: 'acc_glasses', type: 'accessory', name: 'Lab Glasses', price: 50, desc: 'Sharp vision (powered by B2!).' },
+      { id: 'acc_shades', type: 'accessory', name: 'Cool Shades', price: 75, desc: 'Stay chill through tough quizzes.' },
+      { id: 'acc_visor', type: 'accessory', name: 'Laser Visor', price: 130, desc: 'Scan pathways like a cyborg.' },
+      { id: 'acc_monocle', type: 'accessory', name: 'Gold Monocle', price: 115, desc: 'Classy biochemistry vibes.' },
+      // Handheld Props (worn by interactive Hero SVG)
+      { id: 'prop_flask', type: 'prop', name: 'Glowing Flask', price: 70, desc: 'Bubbling amber B-complex potion.' },
+      { id: 'prop_bolt', type: 'prop', name: 'ATP Bolt', price: 95, desc: 'Crackling spark of cellular energy.' },
+      { id: 'prop_book', type: 'prop', name: 'B-Codex Tome', price: 80, desc: 'Ancient book of cofactors.' },
+      { id: 'prop_trophy', type: 'prop', name: 'Quest Trophy', price: 160, desc: 'Golden cup for top scorers.' },
+      // Pets (float beside interactive Hero SVG)
+      { id: 'pet_bee', type: 'pet', name: 'Busy B-Bee', price: 125, desc: 'Buzzy little B-vitamin buddy!' },
+      { id: 'pet_sprout', type: 'pet', name: 'Folate Sprout', price: 90, desc: 'Happy leafy companion.' },
+      { id: 'pet_orb', type: 'pet', name: 'NAD⁺ Spark Orb', price: 155, desc: 'Orbiting ball of glowing energy.' },
+      // Backdrops (behind interactive Hero SVG)
+      { id: 'bg_aurora', type: 'backdrop', name: 'Aurora Glow', price: 85, bg: 'from-emerald-900 via-teal-900 to-indigo-950', desc: 'Glowing energy waves.' },
+      { id: 'bg_sunset', type: 'backdrop', name: 'Gold Sunset', price: 110, bg: 'from-amber-900 via-orange-900 to-rose-950', desc: 'Warm legendary arena.' },
+      { id: 'bg_cosmic', type: 'backdrop', name: 'Cosmic Nebula', price: 145, bg: 'from-fuchsia-950 via-purple-950 to-slate-950', desc: 'Deep-space starchart backdrop.' },
+      { id: 'bg_forest', type: 'backdrop', name: 'Zen Grove', price: 100, bg: 'from-green-950 via-emerald-900 to-teal-950', desc: 'Calm leafy sanctuary.' }
+    ];
+
+    const TRUE_FALSE_BANK = [
+      { q: 'B vitamins themselves contain calories like sugar or fat.', a: false, why: 'B vitamins have ZERO calories — they help unlock energy from food.' },
+      { q: 'Excess Vitamin B2 (Riboflavin) can harmlessly turn urine bright neon yellow.', a: true, why: 'Riboflavin is naturally fluorescent yellow!' },
+      { q: 'Plants naturally contain lots of Vitamin B12.', a: false, why: 'Natural B12 is only found in animal foods (vegans need fortified foods or supplements).' },
+      { q: 'Vitamin B5 (Pantothenic acid) is found in almost all whole foods.', a: true, why: '"Pantos" means everywhere!' },
+      { q: 'High-dose Biotin (B7) can temporarily skew certain blood lab tests.', a: true, why: 'Biotin interferes with biotin-streptavidin assays like thyroid & troponin tests.' },
+      { q: 'Regular niacinamide causes the classic warm, prickly niacin skin flush.', a: false, why: 'Nicotinic acid causes the flush; niacinamide is flush-free.' },
+      { q: 'Cooking egg whites deactivates avidin so your body can absorb biotin.', a: true, why: 'Raw egg whites contain avidin, which binds biotin tightly.' },
+      { q: 'Vitamin B12 is stored in the liver for several years.', a: true, why: 'Unlike other water-soluble B vitamins, the liver stores a multi-year reserve of B12.' },
+      { q: 'Folate (B9) is important in early pregnancy to help prevent neural tube defects.', a: true, why: 'Folate drives rapid DNA copying to close the baby’s neural tube.' },
+      { q: 'Most B vitamins should be taken right before bedtime for deeper sleep.', a: false, why: 'B vitamins support daytime energy — morning with breakfast is usually best.' }
+    ];
+
+    const FOOD_QUIZ_BANK = [
+      { b: 'B12', opts: ['Salmon', 'Apples', 'Oats', 'Olive oil'], ans: 0 },
+      { b: 'B9', opts: ['Spinach', 'Butter', 'White rice', 'Cheese'], ans: 0 },
+      { b: 'B1', opts: ['Sunflower seeds', 'Apples', 'Olive oil', 'Yogurt'], ans: 0 },
+      { b: 'B2', opts: ['Milk', 'White rice', 'Carrots', 'Olive oil'], ans: 0 },
+      { b: 'B3', opts: ['Chicken', 'Lettuce', 'Cucumbers', 'Olive oil'], ans: 0 },
+      { b: 'B6', opts: ['Chickpeas', 'Butter', 'Lettuce', 'White sugar'], ans: 0 },
+      { b: 'B7', opts: ['Egg yolks', 'White rice', 'Apples', 'Olive oil'], ans: 0 },
+      { b: 'B5', opts: ['Avocados', 'White sugar', 'Olive oil', 'White rice'], ans: 0 },
+      { b: 'B12', opts: ['Clams', 'Oranges', 'Celery', 'Almonds'], ans: 0 },
+      { b: 'B9', opts: ['Asparagus', 'Butter', 'Cheese', 'Coconut oil'], ans: 0 },
+      { b: 'B1', opts: ['Lentils', 'Butter', 'Iceberg lettuce', 'Apples'], ans: 0 },
+      { b: 'B2', opts: ['Almonds', 'White rice', 'Olive oil', 'Celery'], ans: 0 },
+      { b: 'B3', opts: ['Tuna', 'Watermelon', 'Cucumbers', 'Butter'], ans: 0 },
+      { b: 'B6', opts: ['Potatoes', 'Butter', 'White sugar', 'Olive oil'], ans: 0 },
+      { b: 'B7', opts: ['Walnuts', 'White rice', 'White sugar', 'Olive oil'], ans: 0 },
+      { b: 'B5', opts: ['Mushrooms', 'Olive oil', 'White rice', 'Butter'], ans: 0 }
+    ];
+
+    const FORM_PAIRS = [
+      { b: 'B1', std: 'Thiamine HCl', act: 'TPP (Active)' },
+      { b: 'B2', std: 'Riboflavin', act: 'FAD / FMN (Active)' },
+      { b: 'B3', std: 'Niacin', act: 'NAD⁺ / NADP⁺ (Active)' },
+      { b: 'B5', std: 'Pantothenic Acid', act: 'Coenzyme A (Active)' },
+      { b: 'B6', std: 'Pyridoxine HCl', act: 'P5P / PLP (Active)' },
+      { b: 'B9', std: 'Folic Acid', act: '5-MTHF (Active)' },
+      { b: 'B12', std: 'Cyanocobalamin', act: 'Methyl / Adenosyl' }
+    ];
+
+    const ODD_ONE_OUT_BANK = [
+      { prompt: 'Which is NOT a B-vitamin name?', opts: ['Thiamine', 'Riboflavin', 'Ascorbic Acid', 'Biotin'], ans: 2, why: 'Ascorbic acid is Vitamin C!' },
+      { prompt: 'Which does NOT belong with water-soluble vitamins?', opts: ['B1', 'B6', 'Vitamin D', 'B12'], ans: 2, why: 'Vitamin D is fat-soluble!' },
+      { prompt: 'Which is NOT a form of Vitamin B12?', opts: ['Methylcobalamin', 'Adenosylcobalamin', 'Cyanocobalamin', 'Benfotiamine'], ans: 3, why: 'Benfotiamine is a fat-soluble form of B1!' },
+      { prompt: 'Which is NOT one of the 8 B vitamins?', opts: ['B4', 'B5', 'B7', 'B9'], ans: 0, why: 'B4 was dropped when reclassified as non-essential.' },
+      { prompt: 'Which food does NOT naturally have B12?', opts: ['Salmon', 'Eggs', 'Spinach', 'Chicken'], ans: 2, why: 'Plants do not naturally make Vitamin B12.' }
+    ];
+
+    const DEFICIENCY_CASES = [
+      { clue: 'Bright neon yellow pee after taking a vitamin pill (totally harmless!).', answer: 'B2', why: 'Extra Riboflavin (B2) has a natural fluorescent yellow pigment.' },
+      { clue: 'Warm, prickly, red flush on the face and chest ~20 minutes after taking a pill.', answer: 'B3', why: 'Regular nicotinic acid (B3) widens tiny skin blood vessels temporarily.' },
+      { clue: 'Cracked, sore corners of the mouth and tired eyes.', answer: 'B2', why: 'Low Riboflavin (B2) classically shows up at the corners of the mouth.' },
+      { clue: 'Tingling/numbness in fingers and toes in a strict vegan with zero supplements.', answer: 'B12', why: 'Natural B12 is only found in animal foods and protects nerve myelin.' },
+      { clue: 'Brittle nails & thinning hair—plus a warning that mega-doses can skew thyroid blood labs!', answer: 'B7', why: 'Biotin (B7) supports keratin and interferes with certain lab assays.' },
+      { clue: 'A doctor strongly recommends this before and during early pregnancy to protect the baby’s spine.', answer: 'B9', why: 'Folate (B9) drives DNA copying needed to close the neural tube.' },
+      { clue: 'Severe weakness, heart swelling, or nerve problems in someone eating mostly white rice with little variety.', answer: 'B1', why: 'Classic Beriberi is caused by severe Thiamine (B1) deficiency.' },
+      { clue: 'Fatigue, low mood, and trouble building serotonin/dopamine in someone eating lots of protein.', answer: 'B6', why: 'Pyridoxine (B6 / P5P) powers neurotransmitter and amino acid metabolism.' },
+      { clue: 'The classic "3 Ds" — dermatitis (rough rash), diarrhea, and dementia.', answer: 'B3', why: 'Severe Niacin (B3) deficiency causes Pellagra, historically known as the 3 Ds.' },
+      { clue: 'Rare "burning feet" sensation and numbness in the toes during extreme starvation.', answer: 'B5', why: 'Severe Pantothenic Acid (B5) deficiency can cause burning/tingling feet.' },
+      { clue: 'A scaly red rash around the eyes, nose, and mouth in someone drinking raw egg white shakes daily.', answer: 'B7', why: 'Avidin in raw egg whites tightly binds Biotin (B7) and blocks gut absorption.' },
+      { clue: 'Unexplained large red blood cells (megaloblastic anemia) and fatigue on a blood test, without tingling nerves.', answer: 'B9', why: 'Low Folate (B9) slows DNA synthesis in developing red blood cells.' },
+      { clue: 'Long-term use of metformin or acid-blocking PPIs gradually lowers this vitamin over several years.', answer: 'B12', why: 'Both stomach acid reduction and metformin reduce intestinal B12 absorption.' },
+      { clue: 'Memory confusion, unsteady walking, and eye movement problems in severe chronic alcohol use.', answer: 'B1', why: 'Acute Thiamine (B1) depletion causes Wernicke encephalopathy.' },
+      { clue: 'Irritability, cracks around the lips, and a swollen tongue in someone with very low B-vitamin intake.', answer: 'B6', why: 'Low Pyridoxine (B6) affects neurotransmitters, skin, and mucous membranes.' },
+      { clue: 'Sensitive eyes to bright light and a magenta-colored, sore tongue.', answer: 'B2', why: 'Riboflavin (B2) deficiency classically causes glossitis and photophobia.' }
+    ];
+
+    const DIFFICULTY_GROUPS = [
+      { id: 'beginner', label: 'Beginner', color: 'from-emerald-400 to-teal-500', levels: [1, 2, 3, 17, 18, 4] },
+      { id: 'intermediate', label: 'Intermediate', color: 'from-cyan-400 to-blue-500', levels: [5, 6, 7, 19, 20, 8] },
+      { id: 'advanced', label: 'Advanced', color: 'from-violet-400 to-fuchsia-500', levels: [9, 10, 11, 21, 22, 12] },
+      { id: 'expert', label: 'Expert / Boss', color: 'from-amber-400 to-rose-500', levels: [13, 14, 15, 23, 24, 16] }
+    ];
+
+    const AVATARS = [
+      { id: 'shield', icon: 'fa-shield-halved', bg: 'from-amber-400 to-orange-500' },
+      { id: 'dna', icon: 'fa-dna', bg: 'from-emerald-400 to-teal-500' },
+      { id: 'flask', icon: 'fa-flask', bg: 'from-cyan-400 to-blue-500' },
+      { id: 'brain', icon: 'fa-brain', bg: 'from-violet-400 to-purple-600' },
+      { id: 'bolt', icon: 'fa-bolt', bg: 'from-yellow-400 to-amber-500' },
+      { id: 'leaf', icon: 'fa-leaf', bg: 'from-lime-400 to-emerald-600' },
+      { id: 'icon_dragon', icon: 'fa-dragon', bg: 'from-rose-500 to-amber-500' },
+      { id: 'icon_rocket', icon: 'fa-rocket', bg: 'from-sky-500 to-indigo-600' },
+      { id: 'icon_gem', icon: 'fa-gem', bg: 'from-fuchsia-500 to-violet-600' },
+      { id: 'icon_phoenix', icon: 'fa-feather-pointed', bg: 'from-orange-500 to-red-600' },
+      { id: 'icon_wand', icon: 'fa-wand-magic-sparkles', bg: 'from-violet-500 to-fuchsia-500' }
+    ];
+
+    const RANKS = [
+      { minXp: 0, title: 'Novice Spark' },
+      { minXp: 150, title: 'Coenzyme Seeker' },
+      { minXp: 400, title: 'ATP Apprentice' },
+      { minXp: 800, title: 'Methylation Knight' },
+      { minXp: 1400, title: 'Grandmaster of B' }
+    ];
+
+    const TITLES = [
+      { id: 'novice', name: 'Novice Spark', desc: 'Begin your B-Complex journey.', check: () => true },
+      { id: 'meadow_hero', name: 'Meadow Walker', desc: 'Clear Region 1 (Sprout Meadows).', check: s => [1,2,3,17,18,4].every(id => (s.levelStars[id] || 0) >= 1) },
+      { id: 'cavern_scout', name: 'Cavern Delver', desc: 'Clear Region 2 (Cofactor Caverns).', check: s => [5,6,7,19,20,8].every(id => (s.levelStars[id] || 0) >= 1) },
+      { id: 'methyl_knight', name: 'Methylation Knight', desc: 'Clear Region 3 (Methylation Peaks).', check: s => [9,10,11,21,22,12].every(id => (s.levelStars[id] || 0) >= 1) },
+      { id: 'boss_slayer', name: 'Boss Slayer', desc: 'Conquer the Boss Citadel (Stage 16).', check: s => (s.levelStars[16] || 0) >= 1 },
+      { id: 'streak_5', name: 'Spark Plug Hero', desc: 'Reach a 5x combo streak.', check: s => (s.bestStreak || 0) >= 5 },
+      { id: 'chest_hunter', name: 'Vault Raider', desc: 'Loot all 4 Dungeon Chests.', check: s => (s.claimedChests || []).length >= 4 }
+    ];
+
+    const CODEX = [
+      {
+        id: 'B1',
+        name: 'B1 — Thiamine',
+        simple: 'Helps turn carbohydrates into everyday energy and keeps your nerves and heart working smoothly.',
+        food: 'Pork, sunflower seeds, whole grains, beans, lentils',
+        forms: 'Thiamine HCl, Benfotiamine (fat-soluble), Sulbutiamine',
+        deficiency: 'Fatigue, irritability, nerve tingling, severe Beriberi',
+        active: 'TPP (Thiamine pyrophosphate)',
+        transporters: 'THTR1 (SLC19A2) & THTR2 (SLC19A3)',
+        deep: 'Required for pyruvate dehydrogenase (PDH), alpha-ketoglutarate dehydrogenase in the TCA cycle, and transketolase in the pentose phosphate pathway.'
+      },
+      {
+        id: 'B2',
+        name: 'B2 — Riboflavin',
+        simple: 'Helps unlock energy from food and supports healthy skin, eyes, and red blood cells. Extra B2 turns pee bright neon yellow!',
+        food: 'Eggs, dairy, almonds, lean meats, spinach',
+        forms: 'Riboflavin, Riboflavin-5′-Phosphate (R5P)',
+        deficiency: 'Cracked corners of the mouth, sore tongue, light sensitivity',
+        active: 'FAD & FMN',
+        transporters: 'RFVT1, RFVT2, RFVT3 (SLC52A1–3)',
+        deep: 'FAD drives ETC Complex II and stabilizes MTHFR (especially C677T variants), while FMN powers Complex I and activates Vitamin B6 via PNPO.'
+      },
+      {
+        id: 'B3',
+        name: 'B3 — Niacin',
+        simple: 'Supports energy metabolism, healthy skin, digestion, and brain function. Regular nicotinic acid can cause a harmless warm skin flush.',
+        food: 'Chicken, turkey, tuna, peanuts, mushrooms',
+        forms: 'Nicotinic acid, Niacinamide (flush-free), NR, NMN',
+        deficiency: 'Fatigue, skin rashes, classic Pellagra (3 Ds)',
+        active: 'NAD⁺ & NADP⁺',
+        transporters: 'SMCT1 (SLC5A8), passive diffusion at high doses',
+        deep: 'Over 400 redox reactions depend on NAD⁺/NADP⁺, plus sirtuins and PARPs. The NAMPT salvage pathway recycles nicotinamide back into NAD⁺.'
+      },
+      {
+        id: 'B5',
+        name: 'B5 — Pantothenic Acid',
+        simple: 'Found in almost all whole foods ("pantos" means everywhere). Helps break down fats, carbs, and proteins for steady energy.',
+        food: 'Avocados, eggs, chicken, sweet potatoes, whole grains',
+        forms: 'Calcium D-pantothenate, Pantethine',
+        deficiency: 'Rare; fatigue, numbness/burning feet, irritability',
+        active: 'Coenzyme A (CoA)',
+        transporters: 'SMVT (SLC5A6)',
+        deep: 'Coenzyme A carries acyl groups into the Krebs cycle as Acetyl-CoA and supports steroid hormone, heme, and acetylcholine synthesis.'
+      },
+      {
+        id: 'B6',
+        name: 'B6 — Pyridoxine',
+        simple: 'Helps your body use protein and build mood/sleep brain chemicals like serotonin, dopamine, and GABA.',
+        food: 'Chickpeas, bananas, salmon, poultry, potatoes',
+        forms: 'Pyridoxine HCl (inactive), Pyridoxal-5′-Phosphate (P5P active)',
+        deficiency: 'Low mood, anemia, skin inflammation, nerve tingling',
+        active: 'P5P / PLP (Pyridoxal-5′-phosphate)',
+        transporters: 'Passive diffusion after phosphatase cleavage',
+        deep: 'Cofactor in >140 enzymatic reactions including transamination, decarboxylation, and CBS transsulfuration. Very high inactive pyridoxine can paradoxically inhibit PDXK.'
+      },
+      {
+        id: 'B7',
+        name: 'B7 — Biotin',
+        simple: 'Supports healthy hair, skin, and nails and helps metabolize fats, carbs, and proteins.',
+        food: 'Cooked egg yolks, nuts, seeds, salmon, sweet potatoes',
+        forms: 'D-Biotin',
+        deficiency: 'Thinning hair, brittle nails, scaly rash around eyes/mouth',
+        active: 'Biotin-bound carboxylases',
+        transporters: 'SMVT (SLC5A6)',
+        deep: 'Essential for 5 carboxylase enzymes (e.g., pyruvate carboxylase). High-dose biotin can skew streptavidin-based blood tests like thyroid and troponin labs.'
+      },
+      {
+        id: 'B9',
+        name: 'B9 — Folate',
+        simple: 'Builds DNA and new cells—especially vital for red blood cells and early pregnancy.',
+        food: 'Spinach, lentils, asparagus, fortified grains',
+        forms: 'Food folate, Folic acid (synthetic), L-Methylfolate (5-MTHF)',
+        deficiency: 'Fatigue, megaloblastic anemia, neural tube defects',
+        active: '5-MTHF / THF',
+        transporters: 'PCFT (SLC46A1), RFC (SLC19A1)',
+        deep: 'Donates one-carbon units for purine/thymidylate DNA synthesis and remethylates homocysteine to methionine alongside Vitamin B12.'
+      },
+      {
+        id: 'B12',
+        name: 'B12 — Cobalamin',
+        simple: 'Protects your nerve coating (myelin), makes red blood cells, and boosts energy. Natural B12 is only found in animal foods.',
+        food: 'Beef, salmon, eggs, dairy, nutritional yeast (fortified)',
+        forms: 'Cyanocobalamin, Methylcobalamin, Adenosylcobalamin, Hydroxocobalamin',
+        deficiency: 'Tingling hands/feet, fatigue, brain fog, pernicious anemia',
+        active: 'Methylcobalamin & Adenosylcobalamin',
+        transporters: 'Intrinsic Factor → Cubam (IF-B12 receptor)',
+        deep: 'Methylcobalamin drives cytosolic MTR (homocysteine→methionine); adenosylcobalamin drives mitochondrial MUT (methylmalonyl-CoA→succinyl-CoA).'
+      }
+    ];
+
+    const LEVELS = [
+      // Region 1: Sprout Meadows (Beginner)
+      { id: 1, region: 1, kind: 'lesson', tier: 'Beginner', title: 'What Are B Vitamins?', desc: 'Zero-knowledge intro to energy & water-soluble basics.', icon: 'fa-seedling', color: 'from-emerald-400 to-teal-500', hearts: 5, xpPerQ: 15 },
+      { id: 2, region: 1, kind: 'lesson', tier: 'Beginner', title: 'Meet B1, B2 & B3', desc: 'Your first three spark plugs for energy.', icon: 'fa-bolt', color: 'from-teal-400 to-emerald-600', hearts: 5, xpPerQ: 15 },
+      { id: 3, region: 1, kind: 'lesson', tier: 'Beginner', title: 'Meet B5, B6 & B7', desc: 'Stress, mood, protein & hair/nails.', icon: 'fa-leaf', color: 'from-green-500 to-teal-600', hearts: 5, xpPerQ: 15 },
+      { id: 17, region: 1, kind: 'lesson', tier: 'Beginner', title: 'Meet B9 & B12', desc: 'Blood builders, DNA & nerve protection.', icon: 'fa-droplet', color: 'from-emerald-500 to-cyan-600', hearts: 5, xpPerQ: 15 },
+      { id: 18, region: 1, kind: 'lesson', tier: 'Beginner', title: 'Cooking & Storage', desc: 'Keep water-soluble B vitamins in your food.', icon: 'fa-utensils', color: 'from-lime-500 to-emerald-600', hearts: 5, xpPerQ: 15 },
+      { id: 4, region: 1, kind: 'dungeon', tier: 'Dungeon 1', title: 'Pantry Trial', desc: 'Conquer food sources & basics for a chest!', icon: 'fa-dungeon', color: 'from-emerald-500 to-amber-500', hearts: 4, xpPerQ: 20, chestName: 'Sprout Pantry Vault', chestCoins: 120, chestXp: 80 },
+
+      // Region 2: Cofactor Caverns (Intermediate)
+      { id: 5, region: 2, kind: 'lesson', tier: 'Intermediate', title: 'Energy Sparks', desc: 'How B1, B2, B3 & B5 fuel ATP.', icon: 'fa-fire', color: 'from-cyan-400 to-blue-600', hearts: 4, xpPerQ: 20 },
+      { id: 6, region: 2, kind: 'lesson', tier: 'Intermediate', title: 'Mood & Nerves', desc: 'B6, B9 & B12 for neurotransmitters.', icon: 'fa-brain', color: 'from-sky-400 to-indigo-600', hearts: 4, xpPerQ: 20 },
+      { id: 7, region: 2, kind: 'lesson', tier: 'Intermediate', title: 'Daily Habits', desc: 'Morning timing, coffee & absorption.', icon: 'fa-sun', color: 'from-blue-400 to-cyan-600', hearts: 4, xpPerQ: 20 },
+      { id: 19, region: 2, kind: 'lesson', tier: 'Intermediate', title: 'Key Synergies', desc: 'Why B vitamins work best as a team.', icon: 'fa-handshake', color: 'from-cyan-500 to-teal-600', hearts: 4, xpPerQ: 20 },
+      { id: 20, region: 2, kind: 'lesson', tier: 'Intermediate', title: 'Glow & Signs', desc: 'Spot classic low-B signals early.', icon: 'fa-eye', color: 'from-sky-500 to-blue-700', hearts: 4, xpPerQ: 20 },
+      { id: 8, region: 2, kind: 'dungeon', tier: 'Dungeon 2', title: 'Cavern Gauntlet', desc: 'Test your cofactor skills for loot!', icon: 'fa-gem', color: 'from-cyan-500 to-amber-500', hearts: 4, xpPerQ: 25, chestName: 'Crystal Cofactor Chest', chestCoins: 150, chestXp: 100 },
+
+      // Region 3: Methylation Peaks (Advanced)
+      { id: 9, region: 3, kind: 'lesson', tier: 'Advanced', title: 'Active Forms', desc: 'P5P, 5-MTHF, FAD, TPP & more.', icon: 'fa-flask', color: 'from-violet-500 to-purple-700', hearts: 4, xpPerQ: 25 },
+      { id: 10, region: 3, kind: 'lesson', tier: 'Advanced', title: 'Methylation 101', desc: 'Homocysteine, SAMe & B-vitamin links.', icon: 'fa-circle-nodes', color: 'from-purple-500 to-fuchsia-700', hearts: 4, xpPerQ: 25 },
+      { id: 11, region: 3, kind: 'lesson', tier: 'Advanced', title: 'Drug & Lab Notes', desc: 'Biotin labs, metformin, PPIs & alcohol.', icon: 'fa-vial', color: 'from-fuchsia-500 to-pink-700', hearts: 4, xpPerQ: 25 },
+      { id: 21, region: 3, kind: 'lesson', tier: 'Advanced', title: 'Lab Reading', desc: 'MMA, homocysteine & red blood cells.', icon: 'fa-microscope', color: 'from-indigo-500 to-violet-700', hearts: 4, xpPerQ: 25 },
+      { id: 22, region: 3, kind: 'lesson', tier: 'Advanced', title: 'Methyl Myths', desc: 'Folic acid vs folate & flush-free B3.', icon: 'fa-scale-balanced', color: 'from-purple-600 to-indigo-700', hearts: 4, xpPerQ: 25 },
+      { id: 12, region: 3, kind: 'dungeon', tier: 'Dungeon 3', title: 'Homocysteine Crypt', desc: 'Clear methylation mastery for a chest!', icon: 'fa-skull', color: 'from-violet-500 to-amber-500', hearts: 3, xpPerQ: 30, chestName: 'Obsidian Methyl Vault', chestCoins: 180, chestXp: 120 },
+
+      // Region 4: Boss Citadel (Expert)
+      { id: 13, region: 4, kind: 'lesson', tier: 'Expert', title: 'Gut Transporters', desc: 'SMVT, PCFT, RFVT & intrinsic factor.', icon: 'fa-right-left', color: 'from-amber-500 to-orange-700', hearts: 3, xpPerQ: 30 },
+      { id: 14, region: 4, kind: 'lesson', tier: 'Expert', title: 'ETC & TCA Cycle', desc: 'Complex I, II & mitochondrial enzymes.', icon: 'fa-atom', color: 'from-orange-500 to-red-700', hearts: 3, xpPerQ: 30 },
+      { id: 15, region: 4, kind: 'lesson', tier: 'Expert', title: 'Clinical Cases', desc: 'Spot deficiencies & paradoxes fast.', icon: 'fa-notes-medical', color: 'from-rose-500 to-red-800', hearts: 3, xpPerQ: 30 },
+      { id: 23, region: 4, kind: 'lesson', tier: 'Expert', title: 'Rate-Limiting Steps', desc: 'NAMPT, PDXK, PNPO & MTHFR.', icon: 'fa-gears', color: 'from-amber-600 to-rose-700', hearts: 3, xpPerQ: 30 },
+      { id: 24, region: 4, kind: 'lesson', tier: 'Expert', title: 'Deep Pathways', desc: 'Transsulfuration, BH4 & CoA shuttles.', icon: 'fa-diagram-project', color: 'from-red-500 to-rose-800', hearts: 3, xpPerQ: 30 },
+      { id: 16, region: 4, kind: 'dungeon', tier: 'Boss Citadel', title: 'Citadel Core BOSS', desc: 'Final Grandmaster B-Vitamin challenge!', icon: 'fa-crown', color: 'from-amber-400 to-rose-600', hearts: 3, xpPerQ: 40, chestName: 'Grandmaster Citadel Crown', chestCoins: 250, chestXp: 200 }
+    ];
+
+    // Exact chronological S1 -> S24 path order derived directly from REGIONS
+    const ORDERED_LEVEL_IDS = REGIONS.flatMap(r => r.levels);
+
+    const QUESTION_SEEDS_BY_REGION = {
+      // Region 1: Zero-knowledge Beginner questions (balanced, plausible options)
+      1: [
+        { prompt: 'Do B vitamins themselves contain calories?', options: ['No, they unlock energy from food', 'Yes, about 4 calories per gram', 'Yes, about 9 calories per gram', 'Only Vitamin B12 has calories'], correct: 0, tip: 'B vitamins act like spark plugs that help your body turn carbs, fats, and protein into usable energy.' },
+        { prompt: 'What harmless effect can extra Vitamin B2 (riboflavin) have?', options: ['Bright yellow urine', 'Blue fingernails', 'Drowsiness at night', 'Cold fingertips'], correct: 0, tip: 'Riboflavin is naturally bright yellow, so extra B2 simply washes out in your urine.' },
+        { prompt: 'Which B vitamin is naturally found almost only in animal foods?', options: ['Vitamin B12', 'Vitamin B9', 'Vitamin B1', 'Vitamin B5'], correct: 0, tip: 'Plants do not naturally make Vitamin B12, so vegans rely on fortified foods or supplements.' },
+        { prompt: 'Why is Vitamin B5 called "pantothenic acid"?', options: ['It is found in most whole foods', 'It is found only in citrus fruit', 'It is stored mostly in fat tissue', 'It is produced by sun exposure'], correct: 0, tip: '"Pantos" means everywhere — because B5 appears in nearly every whole food, deficiency is rare.' },
+        { prompt: 'Which B vitamin is most famous for supporting hair, skin, and nails?', options: ['Vitamin B7 (Biotin)', 'Vitamin B1 (Thiamine)', 'Vitamin B12 (Cobalamin)', 'Vitamin B3 (Niacin)'], correct: 0, tip: 'Biotin (B7) helps your body metabolize food and supports keratin in hair and nails.' },
+        { prompt: 'Which leafy-green B vitamin is especially important in early pregnancy?', options: ['Vitamin B9 (Folate)', 'Vitamin B2 (Riboflavin)', 'Vitamin B5 (Pantothenic)', 'Vitamin B7 (Biotin)'], correct: 0, tip: 'Folate helps build DNA and new cells so the baby’s spine develops properly.' },
+        { prompt: 'How are most B vitamins stored in the body?', options: ['Dissolved in water, needing regular intake', 'Stored in body fat for several years', 'Stored inside bone mineral tissue', 'Produced by skin during daylight'], correct: 0, tip: 'Because B vitamins dissolve in water, you generally need to replenish them from food regularly.' },
+        { prompt: 'Which food is a great everyday source of Folate (Vitamin B9)?', options: ['Spinach', 'Butter', 'Olive oil', 'Cheese'], correct: 0, tip: '"Folate" comes from the Latin word for leaf — think leafy greens, beans, and lentils.' }
+      ],
+      // Region 2: Intermediate questions
+      2: [
+        { prompt: 'When is generally the best time to take an energizing B-complex?', options: ['Morning with breakfast', 'Right before bedtime', 'Late at night fasting', 'With evening tea only'], correct: 0, tip: 'Taking B vitamins in the morning supports daytime energy and avoids sleep disruption.' },
+        { prompt: 'Why does cooking egg whites help you absorb Biotin (B7)?', options: ['Heat deactivates avidin', 'Heat creates Vitamin B12', 'Raw eggs lose all biotin', 'Heat removes extra fat'], correct: 0, tip: 'Raw egg whites contain avidin, a protein that locks onto biotin and blocks gut absorption.' },
+        { prompt: 'Which form of Vitamin B3 causes the classic warm skin flush?', options: ['Nicotinic acid', 'Niacinamide', 'Methylcobalamin', 'Pantethine'], correct: 0, tip: 'Nicotinic acid widens tiny blood vessels near the skin temporarily; niacinamide is flush-free.' },
+        { prompt: 'Which classic deficiency disease is caused by severe Vitamin B1 lack?', options: ['Beriberi', 'Scurvy', 'Rickets', 'Goiter'], correct: 0, tip: 'Beriberi affects the nerves and heart when thiamine is severely depleted.' },
+        { prompt: 'Which classic deficiency is linked to severe Vitamin B3 lack ("the 3 Ds")?', options: ['Pellagra', 'Beriberi', 'Rickets', 'Scurvy'], correct: 0, tip: 'Pellagra presents with dermatitis, diarrhea, and dementia.' },
+        { prompt: 'Cracked, sore corners of the mouth are a classic sign of low levels of which B vitamin?', options: ['Vitamin B2', 'Vitamin B12', 'Vitamin B5', 'Vitamin B7'], correct: 0, tip: 'Low riboflavin (B2) commonly shows up as cracks at the corners of the mouth and tired eyes.' },
+        { prompt: 'Which B vitamin is stored in the liver for several years?', options: ['Vitamin B12', 'Vitamin B1', 'Vitamin B2', 'Vitamin B6'], correct: 0, tip: 'Because the liver stores a large reserve of B12, deficiency can take years to show up.' },
+        { prompt: 'Which B vitamin helps build serotonin, dopamine, and GABA?', options: ['Vitamin B6', 'Vitamin B7', 'Vitamin B5', 'Vitamin B1'], correct: 0, tip: 'Vitamin B6 works with protein and helps build mood and sleep neurotransmitters.' }
+      ],
+      // Region 3: Advanced questions
+      3: [
+        { prompt: 'What is the active coenzyme form of Vitamin B6?', options: ['P5P (PLP)', 'TPP', 'FAD', 'Coenzyme A'], correct: 0, tip: 'P5P (pyridoxal-5′-phosphate) is the active form your body uses directly in >140 reactions.' },
+        { prompt: 'What is the active form of Vitamin B9 (Folate)?', options: ['5-MTHF', 'Cyanocobalamin', 'Benfotiamine', 'Riboflavin'], correct: 0, tip: '5-MTHF bypasses several conversion steps required by synthetic folic acid.' },
+        { prompt: 'High-dose Biotin (B7) can temporarily interfere with what?', options: ['Thyroid & cardiac labs', 'Taste receptor balance', 'Skin Vitamin D synthesis', 'Colon water absorption'], correct: 0, tip: 'Biotin interferes with biotin-streptavidin lab assays, so pause high-dose biotin before blood draws if advised.' },
+        { prompt: 'Which two B vitamins recycle homocysteine back into methionine?', options: ['B9 and B12', 'B1 and B5', 'B7 and B3', 'B2 and B7'], correct: 0, tip: 'Active folate (5-MTHF) and methylcobalamin (B12) keep homocysteine in a healthy range.' },
+        { prompt: 'Why is Benfotiamine sometimes chosen over standard Thiamine HCl?', options: ['Higher fat-solubility', 'Prevents niacin flush', 'Replaces Vitamin B12', 'Lower blood absorption'], correct: 0, tip: 'Benfotiamine crosses cell membranes more easily than water-soluble thiamine HCl.' },
+        { prompt: 'Which common diabetes medication can gradually lower Vitamin B12?', options: ['Metformin', 'Ibuprofen', 'Vitamin C', 'Magnesium'], correct: 0, tip: 'Long-term metformin use can reduce B12 absorption in the small intestine.' },
+        { prompt: 'Which active form of Vitamin B1 drives carbohydrate metabolism?', options: ['TPP', 'P5P', 'FAD', '5-MTHF'], correct: 0, tip: 'Thiamine converts into TPP to help cells process glucose for energy.' },
+        { prompt: 'Which lab marker rises early when cellular Vitamin B12 is low?', options: ['Methylmalonic acid', 'Serum Vitamin C', 'Fasting glucose', 'Serum calcium'], correct: 0, tip: 'MMA builds up when mitochondrial Vitamin B12 is insufficient.' }
+      ],
+      // Region 4: Expert / Boss questions
+      4: [
+        { prompt: 'Which gut protein is required to absorb natural Vitamin B12?', options: ['Intrinsic Factor', 'Myrosinase', 'Avidin', 'Hepcidin'], correct: 0, tip: 'Stomach parietal cells secrete Intrinsic Factor, which binds B12 for absorption via cubam in the ileum.' },
+        { prompt: 'Which B2 cofactor stabilizes MTHFR and runs ETC Complex II?', options: ['FAD', 'NAD⁺', 'TPP', 'CoA'], correct: 0, tip: 'FAD is bound to succinate dehydrogenase (Complex II) and supports MTHFR enzyme stability.' },
+        { prompt: 'Which active B12 forms drive MTR and mitochondrial MUT?', options: ['Methyl & Adenosyl', 'Cyano & Hydroxo', 'Folic & Niacinamide', 'Benfo & P5P'], correct: 0, tip: 'Methylcobalamin handles cytosolic MTR; adenosylcobalamin handles mitochondrial MUT.' },
+        { prompt: 'Which rate-limiting enzyme powers the NAD⁺ salvage pathway?', options: ['NAMPT', 'CBS', 'COMT', 'PDXK'], correct: 0, tip: 'NAMPT converts nicotinamide + PRPP into NMN in the salvage pathway.' },
+        { prompt: 'Which gut transporter is shared by Vitamin B5 and Vitamin B7?', options: ['SMVT (SLC5A6)', 'PCFT (SLC46A1)', 'RFC (SLC19A1)', 'THTR1 (SLC19A2)'], correct: 0, tip: 'The sodium-dependent multivitamin transporter (SMVT) imports both B5 and B7.' },
+        { prompt: 'Which transporter family imports riboflavin (Vitamin B2)?', options: ['RFVT1–3', 'PCFT', 'Cubam', 'DMT1'], correct: 0, tip: 'RFVT3 handles apical gut uptake, while RFVT1 and RFVT2 distribute B2 to tissues.' },
+        { prompt: 'Which B2 cofactor is required by PNPO to activate B6 into P5P?', options: ['FMN', 'CoA', 'TPP', '5-MTHF'], correct: 0, tip: 'FMN powers pyridoxine/pyridoxamine 5′-phosphate oxidase (PNPO), linking B2 status to B6 activation.' },
+        { prompt: 'Which apical gut transporter imports dietary folate at acidic pH?', options: ['PCFT (SLC46A1)', 'SMVT (SLC5A6)', 'THTR2 (SLC19A3)', 'CTR1 (SLC31A1)'], correct: 0, tip: 'PCFT absorbs folate in the mildly acidic upper small intestine.' }
+      ]
+    };
+
+    const QUESTIONS = LEVELS.flatMap((lv, lvIdx) => {
+      const bank = QUESTION_SEEDS_BY_REGION[lv.region] || QUESTION_SEEDS_BY_REGION[1];
+      return Array.from({ length: 6 }, (_, i) => {
+        const seed = bank[(lvIdx + i) % bank.length];
+        return {
+          id: `lv${lv.id}_q${i + 1}`,
+          level: lv.id,
+          prompt: seed.prompt,
+          options: [...seed.options],
+          correct: seed.correct,
+          tip: seed.tip
+        };
+      });
+    });
+
+    const STORAGE_KEY = 'b_complex_quest_save_v1';
+    const DEFAULT_STATE = {
+      theme: 'dark',
+      sound: true,
+      username: 'B-Hero',
+      avatar: 'shield',
+      equippedTitle: 'novice',
+      claimedChests: [],
+      xp: 0,
+      unlockedLevel: 1,
+      levelStars: {},    // { [levelId]: 0..3 }
+      levelBest: {},     // { [levelId]: accuracy % }
+      vitaminStats: {},  // { B1: { correct, total }, ... }
+      bestStreak: 0,
+      totalAnswered: 0,
+      totalCorrect: 0
+    };
+
+    const game = {
+      state: null,
+      view: 'map',
+      selectedRegion: 1,
+      session: null,
+      audioCtx: null,
+      confirmCb: null,
+      shopTab: 'all',
+      practiceMode: 'hub',
+      matchState: null,
+      flashIdx: 0,
+      flashFlipped: false,
+      detectiveIdx: 0,
+      detectivePicked: null,
+      scrambleIdx: 0,
+      scrambleGuess: '',
+      tfIdx: 0,
+      tfStreak: 0,
+      foodIdx: 0,
+      foodPicked: null,
+      formState: null,
+      memState: null,
+      typeIdx: 0,
+      typeInput: '',
+      blitzState: null,
+      blitzTimer: null,
+      orderState: null,
+      oddIdx: 0,
+      oddPicked: null,
+      heroQuote: 'Tap me for a B-vitamin tip!',
+
+      init() {
+        this.load();
+        this.applyTheme();
+        this.updateHUD();
+        this.navigate('map');
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.state = {
+              ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+              ...parsed,
+              equipped: { ...DEFAULT_STATE.equipped, ...(parsed.equipped || {}) }
+            };
+          } else {
+            this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          }
+        } catch (e) {
+          this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      },
+
+      save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        } catch (e) {
+          // Ignore storage quota / private mode errors
+        }
+        this.updateHUD();
+      },
+
+      applyTheme() {
+        const html = document.documentElement;
+        const icon = document.getElementById('theme-icon');
+        if (this.state.theme === 'dark') {
+          html.classList.add('dark');
+          if (icon) icon.className = 'fa-solid fa-moon text-xs';
+        } else {
+          html.classList.remove('dark');
+          if (icon) icon.className = 'fa-solid fa-sun text-xs';
+        }
+        const sIcon = document.getElementById('sound-icon');
+        if (sIcon) sIcon.className = this.state.sound ? 'fa-solid fa-volume-high text-xs' : 'fa-solid fa-volume-xmark text-xs';
+      },
+
+      toggleTheme() {
+        this.state.theme = this.state.theme === 'dark' ? 'light' : 'dark';
+        this.applyTheme();
+        this.save();
+      },
+
+      toggleSound() {
+        this.state.sound = !this.state.sound;
+        this.applyTheme();
+        this.save();
+      },
+
+      playTone(freq = 520, dur = 0.08, type = 'sine') {
+        if (!this.state || !this.state.sound) return;
+        try {
+          if (!this.audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            this.audioCtx = new AC();
+          }
+          if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.06, this.audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start();
+          osc.stop(this.audioCtx.currentTime + dur);
+        } catch (e) {}
+      },
+
+      toast(message, cls = 'bg-slate-900 text-white') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = `px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl text-center pop-in ${cls}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      },
+
+      confirm(title, message, onConfirm) {
+        const modal = document.getElementById('confirm-modal');
+        const t = document.getElementById('confirm-title');
+        const m = document.getElementById('confirm-message');
+        const ok = document.getElementById('confirm-ok-btn');
+        if (!modal || !t || !m || !ok) return;
+        t.textContent = title;
+        m.textContent = message;
+        this.confirmCb = onConfirm;
+        ok.onclick = () => {
+          const cb = this.confirmCb;
+          this.closeConfirm();
+          if (cb) cb();
+        };
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      },
+
+      closeConfirm() {
+        const modal = document.getElementById('confirm-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+        this.confirmCb = null;
+      },
+
+      closeChestModal() {
+        const modal = document.getElementById('chest-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      },
+
+      shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      },
+
+      getLevelProgress() {
+        let xpLeft = this.state.xp || 0;
+        let level = 1;
+        let needed = 100;
+        while (xpLeft >= needed) {
+          xpLeft -= needed;
+          level++;
+          needed = 100 + (level - 1) * 50;
+        }
+        return {
+          level,
+          current: xpLeft,
+          needed,
+          pct: Math.min(100, Math.round((xpLeft / needed) * 100))
+        };
+      },
+
+      getTotalStars() {
+        return Object.values(this.state.levelStars || {}).reduce((sum, v) => sum + (v || 0), 0);
+      },
+
+      getRank() {
+        const t = TITLES.find(x => x.id === this.state.equippedTitle);
+        if (t && t.check(this.state)) return t.name;
+        let current = RANKS[0].title;
+        for (const r of RANKS) {
+          if ((this.state.xp || 0) >= r.minXp) current = r.title;
+        }
+        return current;
+      },
+
+      getDifficultyRank(group) {
+        const maxStars = group.levels.length * 3;
+        const stars = group.levels.reduce((s, id) => s + (this.state.levelStars[id] || 0), 0);
+        const pct = maxStars ? Math.round((stars / maxStars) * 100) : 0;
+        let badge = 'Unranked';
+        let badgeClass = 'bg-slate-200 dark:bg-slate-800 text-slate-500';
+        if (pct >= 100) { badge = 'Grandmaster'; badgeClass = 'bg-amber-500/20 text-amber-400'; }
+        else if (pct >= 80) { badge = 'Platinum'; badgeClass = 'bg-cyan-500/20 text-cyan-400'; }
+        else if (pct >= 60) { badge = 'Gold'; badgeClass = 'bg-yellow-500/20 text-yellow-400'; }
+        else if (pct >= 35) { badge = 'Silver'; badgeClass = 'bg-slate-300/30 text-slate-200'; }
+        else if (pct > 0) { badge = 'Bronze'; badgeClass = 'bg-orange-500/20 text-orange-400'; }
+        return { stars, maxStars, pct, badge, badgeClass };
+      },
+
+      detectVitamins(text) {
+        if (!text) return [];
+        const matches = text.toUpperCase().match(/\bB(12|1|2|3|5|6|7|9)\b/g) || [];
+        return [...new Set(matches)];
+      },
+
+      recordVitaminStat(vitIds, isCorrect) {
+        if (!this.state.vitaminStats) this.state.vitaminStats = {};
+        vitIds.forEach(id => {
+          if (!this.state.vitaminStats[id]) this.state.vitaminStats[id] = { correct: 0, total: 0, points: 0 };
+          if (typeof this.state.vitaminStats[id].points !== 'number') {
+            this.state.vitaminStats[id].points = this.state.vitaminStats[id].correct || 0;
+          }
+          this.state.vitaminStats[id].total += 1;
+          if (isCorrect) {
+            this.state.vitaminStats[id].correct += 1;
+            this.state.vitaminStats[id].points += 1;
+          } else {
+            this.state.vitaminStats[id].points = Math.max(0, this.state.vitaminStats[id].points - 1);
+          }
+        });
+      },
+
+      getVitaminRank(vitId) {
+        const st = (this.state.vitaminStats && this.state.vitaminStats[vitId]) || { correct: 0, total: 0, points: 0 };
+        const points = typeof st.points === 'number' ? st.points : (st.correct || 0);
+        const pct = Math.min(100, Math.round((points / 10) * 100));
+        let badge = 'Unranked';
+        let badgeClass = 'bg-slate-200 dark:bg-slate-800 text-slate-500';
+        if (points >= 10) { badge = 'Master'; badgeClass = 'bg-amber-500/20 text-amber-400'; }
+        else if (points >= 6) { badge = 'Strong'; badgeClass = 'bg-emerald-500/20 text-emerald-400'; }
+        else if (points >= 3) { badge = 'Learning'; badgeClass = 'bg-sky-500/20 text-sky-400'; }
+        else if (points >= 1) { badge = 'Needs Practice'; badgeClass = 'bg-rose-500/20 text-rose-400'; }
+        return { ...st, points, pct, badge, badgeClass };
+      },
+
+      shuffleQuestionOptions(opts, correctIdx) {
+        const idxs = this.shuffle(opts.map((_, i) => i));
+        return {
+          options: idxs.map(i => opts[i]),
+          correct: idxs.indexOf(correctIdx)
+        };
+      },
+
+      setAvatar(id) {
+        this.state.avatar = id;
+        this.save();
+        document.getElementById('main-content').innerHTML = this.renderProfile();
+      },
+
+      equipTitle(id) {
+        const t = TITLES.find(x => x.id === id);
+        if (!t || !t.check(this.state)) {
+          this.toast('Complete the challenge to unlock this title!', 'bg-amber-500 text-slate-950');
+          return;
+        }
+        this.state.equippedTitle = id;
+        this.save();
+        document.getElementById('main-content').innerHTML = this.renderProfile();
+      },
+
+      updateHUD() {
+        const prog = this.getLevelProgress();
+        const uEl = document.getElementById('hud-username');
+        const lEl = document.getElementById('hud-level');
+        const bEl = document.getElementById('hud-xp-bar');
+        const rEl = document.getElementById('hud-rank');
+        const sEl = document.getElementById('hud-stars');
+        const aEl = document.getElementById('hud-avatar');
+
+        if (uEl) uEl.textContent = this.state.username || 'Hero';
+        if (lEl) lEl.textContent = `LV ${prog.level}`;
+        if (bEl) bEl.style.width = `${prog.pct}%`;
+        if (rEl) rEl.textContent = this.getRank();
+        if (sEl) sEl.textContent = `${this.getTotalStars()}/${LEVELS.length * 3}`;
+
+        if (aEl) {
+          const av = AVATARS.find(a => a.id === this.state.avatar) || AVATARS[0];
+          aEl.className = `w-9 h-9 rounded-xl bg-gradient-to-br ${av.bg} flex items-center justify-center text-white shadow-lg shadow-orange-500/25 font-display font-bold text-sm shrink-0`;
+          aEl.innerHTML = `<i class="fa-solid ${av.icon}"></i>`;
+        }
+
+        const nav = document.getElementById('bottom-nav');
+        if (nav) nav.classList.toggle('hidden', this.view === 'play');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === this.view;
+          btn.classList.toggle('text-amber-500', active);
+          btn.classList.toggle('text-slate-500', !active);
+          btn.classList.toggle('dark:text-slate-400', !active);
+        });
+      },
+
+      navigate(view) {
+        if (this.blitzTimer && view !== 'practice') {
+          clearInterval(this.blitzTimer);
+          this.blitzTimer = null;
+        }
+        this.view = view;
+        this.updateHUD();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const main = document.getElementById('main-content');
+        if (!main) return;
+        if (view === 'map') main.innerHTML = this.renderMap();
+        else if (view === 'practice') main.innerHTML = this.renderPractice();
+        else if (view === 'codex') main.innerHTML = this.renderCodex();
+        else if (view === 'profile') main.innerHTML = this.renderProfile();
+        else if (view === 'play') main.innerHTML = this.renderPlay();
+        else if (view === 'results') main.innerHTML = this.renderResults();
+      },
+
+      renderMap() {
+        const region = REGIONS.find(r => r.id === this.selectedRegion) || REGIONS[0];
+        const offsets = [0, -34, 34, -26, 26, 0];
+        const cleared = region.levels.filter(id => (this.state.levelStars[id] || 0) >= 1).length;
+        const pct = Math.round((cleared / region.levels.length) * 100);
+        const startIdx = (region.id - 1) * 6;
+
+        return `
+          <div class="space-y-4 pop-in">
+            <!-- Region Tabs -->
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              ${REGIONS.map(r => `
+                <button onclick="game.selectedRegion=${r.id}; document.getElementById('main-content').innerHTML=game.renderMap()"
+                  class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 game-btn ${this.selectedRegion === r.id ? 'bg-amber-500 text-slate-950' : 'bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 text-slate-500'}">
+                  <i class="fa-solid ${r.icon} mr-1"></i>${r.name.split(' ')[0]}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Region Banner -->
+            <div class="rounded-3xl p-5 bg-gradient-to-br ${region.gradient} text-white shadow-xl relative overflow-hidden">
+              <div class="flex items-start justify-between relative z-10">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-widest text-white/80">Region ${region.id} of ${REGIONS.length}</span>
+                  <h2 class="font-display text-2xl font-bold mt-0.5">${region.name}</h2>
+                  <p class="text-xs text-white/85 mt-0.5">${region.subtitle}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-black/25 text-[11px] font-mono font-bold">${cleared}/${region.levels.length}</span>
+              </div>
+              <div class="w-full h-2 bg-black/25 rounded-full overflow-hidden mt-4 relative z-10">
+                <div class="h-full bg-white rounded-full transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Winding Stage Path -->
+            <div class="rounded-3xl py-6 px-4 bg-gradient-to-b ${region.pathBg} border ${region.border} relative overflow-hidden">
+              <div class="flex flex-col items-center gap-5 relative z-10">
+                ${region.levels.map((lvId, idx) => {
+                  const lv = LEVELS.find(l => l.id === lvId);
+                  const stageNum = startIdx + idx + 1;
+                  const globalOrderIdx = ORDERED_LEVEL_IDS.indexOf(lvId);
+                  const unlocked = ORDERED_LEVEL_IDS.slice(0, globalOrderIdx).every(id => (this.state.levelStars[id] || 0) >= 1);
+                  const stars = this.state.levelStars[lvId] || 0;
+                  const offset = offsets[idx % offsets.length];
+                  return `
+                    <div class="flex flex-col items-center" style="transform:translateX(${offset}px)">
+                      <button onclick="game.startLevel(${lv.id})" ${!unlocked ? 'disabled' : ''}
+                        class="w-16 h-16 rounded-full bg-gradient-to-br ${unlocked ? lv.color : 'from-slate-700 to-slate-800'} text-white flex items-center justify-center text-xl node-3d game-btn ${unlocked && stars === 0 ? 'path-node-active' : ''} ${!unlocked ? 'opacity-50 cursor-not-allowed' : ''}">
+                        <i class="fa-solid ${unlocked ? lv.icon : 'fa-lock'}"></i>
+                      </button>
+                      <div class="mt-2 px-3 py-1.5 rounded-xl bg-black/45 border border-white/10 text-center backdrop-blur-sm">
+                        <p class="text-[10px] font-mono font-bold text-amber-300">S${stageNum} • ${lv.kind === 'dungeon' ? 'Chest' : lv.tier}</p>
+                        <p class="text-[11px] font-bold text-white leading-tight">${lv.title}</p>
+                        <div class="flex justify-center gap-0.5 mt-1 text-[9px]">
+                          ${[1,2,3].map(s => `<i class="fa-solid fa-star ${s <= stars ? 'text-amber-400' : 'text-slate-600'}"></i>`).join('')}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      startLevel(levelId) {
+        const lv = LEVELS.find(l => l.id === levelId);
+        if (!lv) return;
+        const qs = this.shuffle(QUESTIONS.filter(q => q.level === levelId)).map(q => {
+          const idxs = this.shuffle(q.options.map((_, i) => i));
+          return { ...q, options: idxs.map(i => q.options[i]), correct: idxs.indexOf(q.correct) };
+        });
+        this.session = {
+          level: lv,
+          questions: qs,
+          idx: 0,
+          hearts: lv.hearts,
+          streak: 0,
+          correct: 0,
+          xpEarned: 0,
+          picked: null,
+          finished: false
+        };
+        this.navigate('play');
+      },
+
+      renderPlay() {
+        const s = this.session;
+        if (!s) return this.renderMap();
+        const q = s.questions[s.idx];
+        const pct = Math.round((s.idx / s.questions.length) * 100);
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="game.confirmExit()" class="w-9 h-9 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-400 hover:text-rose-500 game-btn">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+              <div class="flex-1 h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+              <div class="px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-mono font-bold">
+                <i class="fa-solid fa-heart mr-1"></i>${s.hearts}
+              </div>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-500">${s.level.title} • Q${s.idx + 1}/${s.questions.length}</span>
+              <h2 class="font-display text-base font-bold mt-2 leading-snug">${q.prompt}</h2>
+            </div>
+
+            <div class="space-y-2.5">
+              ${q.options.map((opt, idx) => {
+                let cls = 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-800 hover:border-amber-400';
+                if (s.picked !== null) {
+                  if (idx === q.correct) cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-400';
+                  else if (idx === s.picked) cls = 'bg-rose-500/15 border-rose-500 text-rose-400';
+                  else cls = 'bg-white/50 dark:bg-night-900/50 border-slate-200/40 dark:border-slate-800/40 opacity-50';
+                }
+                return `<button onclick="game.answer(${idx})" ${s.picked !== null ? 'disabled' : ''}
+                  class="w-full p-3.5 rounded-2xl border-2 text-left text-xs font-bold leading-snug game-btn ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+
+            ${s.picked !== null ? `
+              <div class="p-4 rounded-2xl border ${s.picked === q.correct ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-rose-500/10 border-rose-500/40'} text-xs leading-relaxed">
+                <p class="font-extrabold mb-1 ${s.picked === q.correct ? 'text-emerald-400' : 'text-rose-400'}">${s.picked === q.correct ? 'Correct!' : 'Not quite!'}</p>
+                <p>${q.tip}</p>
+              </div>
+              <button onclick="game.next()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-display font-bold text-sm game-btn">
+                ${s.idx + 1 >= s.questions.length || s.hearts <= 0 ? 'Finish Stage' : 'Next Question'}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      answer(idx) {
+        const s = this.session;
+        if (!s || s.picked !== null) return;
+        const q = s.questions[s.idx];
+        s.picked = idx;
+        const isCorrect = idx === q.correct;
+        this.state.totalAnswered = (this.state.totalAnswered || 0) + 1;
+        this.recordVitaminStat(this.detectVitamins(`${q.prompt} ${q.tip}`), isCorrect);
+        if (isCorrect) {
+          s.correct++;
+          s.streak++;
+          s.xpEarned += s.level.xpPerQ;
+          this.state.xp = (this.state.xp || 0) + s.level.xpPerQ;
+          this.state.totalCorrect = (this.state.totalCorrect || 0) + 1;
+          if (s.streak > (this.state.bestStreak || 0)) this.state.bestStreak = s.streak;
+          this.playTone(680, 0.1, 'triangle');
+        } else {
+          s.streak = 0;
+          s.hearts = Math.max(0, s.hearts - 1);
+          this.playTone(200, 0.18, 'sawtooth');
+        }
+        this.save();
+        document.getElementById('main-content').innerHTML = this.renderPlay();
+      },
+
+      next() {
+        const s = this.session;
+        if (!s || s.finished) return;
+        if (s.idx + 1 < s.questions.length && s.hearts > 0) {
+          s.idx++;
+          s.picked = null;
+          document.getElementById('main-content').innerHTML = this.renderPlay();
+          return;
+        }
+        s.finished = true;
+        const acc = Math.round((s.correct / s.questions.length) * 100);
+        const stars = s.hearts <= 0 ? 0 : acc >= 90 ? 3 : acc >= 70 ? 2 : 1;
+        const prevStars = this.state.levelStars[s.level.id] || 0;
+        if (stars > prevStars) {
+          this.state.levelStars[s.level.id] = stars;
+          this.state.xp = (this.state.xp || 0) + (stars - prevStars) * 25;
+        } else if (stars > 0) {
+          this.state.xp = (this.state.xp || 0) + 10;
+        }
+        if (stars >= 1) {
+          const orderIdx = ORDERED_LEVEL_IDS.indexOf(s.level.id);
+          if (orderIdx + 2 > this.state.unlockedLevel) {
+            this.state.unlockedLevel = Math.min(LEVELS.length, orderIdx + 2);
+          }
+          if (s.level.kind === 'dungeon' && !this.state.claimedChests.includes(s.level.id)) {
+            this.state.claimedChests.push(s.level.id);
+            const bonusXp = (s.level.chestXp || 80) + (s.level.chestCoins || 120);
+            this.state.xp = (this.state.xp || 0) + bonusXp;
+            const modal = document.getElementById('chest-modal');
+            if (modal) {
+              document.getElementById('chest-title').textContent = s.level.chestName || 'Dungeon Vault';
+              document.getElementById('chest-xp').textContent = `+${bonusXp}`;
+              modal.classList.remove('hidden');
+              modal.classList.add('flex');
+            }
+          }
+        }
+        this.save();
+        this.navigate('results');
+      },
+
+      confirmExit() {
+        this.confirm('Leave Stage?', 'Your current run progress will be lost.', () => this.navigate('map'));
+      },
+
+      renderResults() {
+        const s = this.session;
+        if (!s) return this.renderMap();
+        const acc = Math.round((s.correct / s.questions.length) * 100);
+        const stars = s.hearts <= 0 ? 0 : acc >= 90 ? 3 : acc >= 70 ? 2 : 1;
+        const orderIdx = ORDERED_LEVEL_IDS.indexOf(s.level.id);
+        const nextId = orderIdx >= 0 && orderIdx + 1 < ORDERED_LEVEL_IDS.length ? ORDERED_LEVEL_IDS[orderIdx + 1] : null;
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="p-6 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 text-center shadow-sm">
+              <div class="flex justify-center gap-2 text-3xl mb-3">
+                ${[1,2,3].map(st => `<i class="fa-solid fa-star ${st <= stars ? 'text-amber-400' : 'text-slate-700'}"></i>`).join('')}
+              </div>
+              <h2 class="font-display text-2xl font-bold">${stars > 0 ? 'Stage Cleared!' : 'Out of Hearts!'}</h2>
+              <p class="text-xs text-slate-500 mt-1">${s.level.title}</p>
+              <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div><p class="text-xl font-extrabold font-mono text-emerald-500">${acc}%</p><p class="text-[10px] text-slate-500">Accuracy</p></div>
+                <div><p class="text-xl font-extrabold font-mono">${s.correct}/${s.questions.length}</p><p class="text-[10px] text-slate-500">Score</p></div>
+                <div><p class="text-xl font-extrabold font-mono text-amber-500">+${s.xpEarned}</p><p class="text-[10px] text-slate-500">XP</p></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 mt-5">
+                <button onclick="game.navigate('map')" class="py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 font-bold text-xs game-btn">Quest Map</button>
+                ${stars > 0 && nextId ? `
+                  <button onclick="game.startLevel(${nextId})" class="py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-display font-bold text-xs game-btn">Next Stage</button>
+                ` : `
+                  <button onclick="game.startLevel(${s.level.id})" class="py-3 rounded-2xl bg-amber-500 text-slate-950 font-display font-bold text-xs game-btn">Retry</button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      renderCodex() {
+        return `
+          <div class="space-y-4 pop-in">
+            <div>
+              <h2 class="font-display text-xl font-bold">B-Vitamin Codex</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Beginner summaries first — tap to go deeper</p>
+            </div>
+            <div class="space-y-2.5">
+              ${CODEX.map(b => `
+                <article class="rounded-2xl p-4 bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                  <h3 class="font-display text-sm font-bold text-amber-500">${b.name}</h3>
+                  <p class="text-xs leading-relaxed text-slate-700 dark:text-slate-200">${b.simple}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400"><strong>Foods:</strong> ${b.food}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400"><strong>Low signs:</strong> ${b.deficiency}</p>
+                  <details class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <summary class="text-[11px] font-bold text-sky-400 cursor-pointer">Go Deeper (Forms &amp; Biochemistry)</summary>
+                    <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-[11px] space-y-1 text-slate-600 dark:text-slate-300">
+                      <p><strong>Forms:</strong> ${b.forms}</p>
+                      <p><strong>Active:</strong> ${b.active}</p>
+                      <p><strong>Transporters:</strong> ${b.transporters}</p>
+                      <p><strong>Deep Note:</strong> ${b.deep}</p>
+                    </div>
+                  </details>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // ==================== PRACTICE ARENA (13 GAMES & PUZZLES) ====================
+      renderPractice() {
+        if (this.practiceMode === 'match') return this.renderMatchGame();
+        if (this.practiceMode === 'flash') return this.renderFlashcards();
+        if (this.practiceMode === 'detective') return this.renderDetective();
+        if (this.practiceMode === 'scramble') return this.renderScramble();
+        if (this.practiceMode === 'tf') return this.renderTrueFalse();
+        if (this.practiceMode === 'food') return this.renderFoodFinder();
+        if (this.practiceMode === 'forms') return this.renderFormMatcher();
+        if (this.practiceMode === 'memory') return this.renderMemoryGame();
+        if (this.practiceMode === 'typing') return this.renderTypingRecall();
+        if (this.practiceMode === 'blitz') return this.renderBlitz();
+        if (this.practiceMode === 'order') return this.renderOrderEight();
+        if (this.practiceMode === 'odd') return this.renderOddOneOut();
+        if (this.practiceMode === 'decoder') return this.renderDeficiencyDecoder();
+
+        const games = [
+          { mode: 'match', icon: 'fa-puzzle-piece', grad: 'from-emerald-500 to-teal-500', title: 'Name Match Puzzle', desc: 'Pair B-numbers with names (+20 XP)', action: 'game.startMatchGame()' },
+          { mode: 'flash', icon: 'fa-clone', grad: 'from-sky-500 to-indigo-500', title: 'Speed Flashcards', desc: 'Tap-to-flip study deck', action: "game.practiceMode='flash'; game.flashFlipped=false; game.navigate('practice')" },
+          { mode: 'detective', icon: 'fa-magnifying-glass', grad: 'from-amber-500 to-rose-500', title: 'Symptom Detective', desc: 'Guess B-vitamin from clue (+10 XP)', action: "game.practiceMode='detective'; game.detectivePicked=null; game.navigate('practice')" },
+          { mode: 'scramble', icon: 'fa-shuffle', grad: 'from-violet-500 to-purple-500', title: 'Word Scramble', desc: 'Unscramble real B names (+12 XP)', action: "game.practiceMode='scramble'; game.scrambleGuess=''; game.navigate('practice')" },
+          { mode: 'tf', icon: 'fa-check-double', grad: 'from-cyan-500 to-blue-500', title: 'True or False Blitz', desc: 'Myth vs. fact streak (+5 XP)', action: "game.practiceMode='tf'; game.navigate('practice')" },
+          { mode: 'food', icon: 'fa-utensils', grad: 'from-lime-500 to-emerald-600', title: 'Food Finder', desc: 'Pick the richest food (+8 XP)', action: 'game.startFoodFinder()' },
+          { mode: 'forms', icon: 'fa-flask', grad: 'from-fuchsia-500 to-pink-500', title: 'Active Form Matcher', desc: 'Match standard to active (+20 XP)', action: 'game.startFormMatcher()' },
+          { mode: 'memory', icon: 'fa-table-cells', grad: 'from-orange-500 to-amber-500', title: 'Memory Flip Pairs', desc: 'Flip cards to find pairs (+25 XP)', action: 'game.startMemoryGame()' },
+          { mode: 'typing', icon: 'fa-keyboard', grad: 'from-indigo-500 to-blue-600', title: 'Speed Typing Recall', desc: 'Type the name from memory (+15 XP)', action: "game.practiceMode='typing'; game.typeInput=''; game.navigate('practice')" },
+          { mode: 'blitz', icon: 'fa-stopwatch', grad: 'from-rose-500 to-red-600', title: '30s Lightning Quiz', desc: 'Beat the clock! (+4 XP/Q)', action: 'game.startBlitz()' },
+          { mode: 'order', icon: 'fa-arrow-down-1-9', grad: 'from-teal-500 to-cyan-600', title: 'Order the 8', desc: 'Tap B1 to B12 in order (+10 XP)', action: 'game.startOrderEight()' },
+          { mode: 'odd', icon: 'fa-not-equal', grad: 'from-purple-500 to-indigo-600', title: 'Odd One Out', desc: 'Spot the fake B-fact (+10 XP)', action: 'game.startOddOneOut()' },
+          { mode: 'decoder', icon: 'fa-notes-medical', grad: 'from-pink-500 to-rose-600', title: 'Condition Decoder', desc: 'Match Beriberi, Pellagra & more', action: "game.practiceMode='decoder'; game.navigate('practice')" }
+        ];
+
+        return `
+          <div class="space-y-4 pop-in">
+            <div>
+              <h2 class="font-display text-xl font-bold">Practice Arena</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">13 mini-games &amp; puzzles to master B vitamins and earn XP!</p>
+            </div>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${games.map(g => `
+                <button onclick="${g.action}" class="w-full p-3.5 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 text-left flex items-center gap-3 game-btn shadow-sm">
+                  <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${g.grad} text-white flex items-center justify-center text-base shrink-0"><i class="fa-solid ${g.icon}"></i></div>
+                  <div class="flex-1 min-w-0">
+                    <h3 class="font-display text-sm font-bold text-slate-900 dark:text-white leading-tight">${g.title}</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${g.desc}</p>
+                  </div>
+                  <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      startMatchGame() {
+        const left = this.shuffle(CODEX.map(b => ({ id: b.id, label: b.id })));
+        const right = this.shuffle(CODEX.map(b => ({
+          id: b.id,
+          label: b.name.split('—')[1].trim()
+        })));
+        this.matchState = { left, right, selLeft: null, matched: [] };
+        this.practiceMode = 'match';
+        this.navigate('practice');
+      },
+
+      pickMatch(side, id) {
+        const m = this.matchState;
+        if (!m || m.matched.includes(id)) return;
+        if (side === 'left') {
+          m.selLeft = id;
+          this.playTone(460, 0.06, 'sine');
+        } else if (m.selLeft) {
+          if (m.selLeft === id) {
+            m.matched.push(id);
+            m.selLeft = null;
+            this.playTone(720, 0.1, 'triangle');
+            if (m.matched.length === CODEX.length) {
+              this.state.xp = (this.state.xp || 0) + 20;
+              this.save();
+              this.toast('All 8 Matched! +20 XP!', 'bg-emerald-600 text-white');
+            }
+          } else {
+            m.selLeft = null;
+            this.playTone(190, 0.14, 'sawtooth');
+            this.toast('Not a match — try again!', 'bg-rose-600 text-white');
+          }
+        } else {
+          this.toast('Pick a B-number on the left first!', 'bg-amber-500 text-slate-950');
+        }
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      renderMatchGame() {
+        const m = this.matchState;
+        const done = m.matched.length === CODEX.length;
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-emerald-500">${m.matched.length}/8 Matched</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 text-center">Tap a B-number on the left, then its real name on the right!</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="space-y-2">
+                ${m.left.map(item => {
+                  const matched = m.matched.includes(item.id);
+                  const active = m.selLeft === item.id;
+                  return `<button onclick="game.pickMatch('left','${item.id}')" ${matched ? 'disabled' : ''}
+                    class="w-full py-3 rounded-xl font-display font-bold text-sm border-2 game-btn ${
+                      matched ? 'bg-emerald-500/15 border-emerald-500 text-emerald-500 opacity-60'
+                      : active ? 'bg-amber-500 text-slate-950 border-amber-400'
+                      : 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-800'
+                    }">${item.label}</button>`;
+                }).join('')}
+              </div>
+              <div class="space-y-2">
+                ${m.right.map(item => {
+                  const matched = m.matched.includes(item.id);
+                  return `<button onclick="game.pickMatch('right','${item.id}')" ${matched ? 'disabled' : ''}
+                    class="w-full py-3 rounded-xl font-bold text-xs border-2 game-btn ${
+                      matched ? 'bg-emerald-500/15 border-emerald-500 text-emerald-500 opacity-60'
+                      : 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-800 hover:border-amber-400'
+                    }">${item.label}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            ${done ? `
+              <button onclick="game.startMatchGame()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-display font-bold game-btn">Play Again</button>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      renderFlashcards() {
+        const b = CODEX[this.flashIdx % CODEX.length];
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-sky-400">${(this.flashIdx % CODEX.length) + 1} / ${CODEX.length}</span>
+            </div>
+            <button onclick="game.flashFlipped=!game.flashFlipped; document.getElementById('main-content').innerHTML=game.renderPractice()"
+              class="w-full min-h-[240px] p-6 rounded-3xl border-2 text-center flex flex-col items-center justify-center gap-3 game-btn ${
+                this.flashFlipped ? 'bg-gradient-to-br from-emerald-950/60 to-night-900 border-emerald-500/60' : 'bg-white dark:bg-night-900 border-sky-500/50'
+              }">
+              <span class="text-[10px] font-bold uppercase tracking-widest ${this.flashFlipped ? 'text-emerald-400' : 'text-sky-400'}">${this.flashFlipped ? 'Answer (Tap to flip)' : 'Tap to Reveal'}</span>
+              ${this.flashFlipped ? `
+                <h3 class="font-display text-lg font-bold text-white">${b.name}</h3>
+                <p class="text-xs text-slate-200 leading-relaxed">${b.simple}</p>
+                <p class="text-[11px] text-amber-400"><strong>Foods:</strong> ${b.food}</p>
+              ` : `
+                <div class="text-5xl font-display font-bold text-sky-400">${b.id}</div>
+                <p class="text-xs text-slate-400">What is its real name &amp; main job?</p>
+              `}
+            </button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="game.flashIdx=(game.flashIdx+CODEX.length-1)%CODEX.length; game.flashFlipped=false; document.getElementById('main-content').innerHTML=game.renderPractice()" class="py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 font-bold text-xs game-btn">Prev</button>
+              <button onclick="game.flashIdx=(game.flashIdx+1)%CODEX.length; game.flashFlipped=false; document.getElementById('main-content').innerHTML=game.renderPractice()" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-xs game-btn">Next Card</button>
+            </div>
+          </div>
+        `;
+      },
+
+      renderDetective() {
+        const c = DEFICIENCY_CASES[this.detectiveIdx % DEFICIENCY_CASES.length];
+        const picked = this.detectivePicked;
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-amber-400">Case #${(this.detectiveIdx % DEFICIENCY_CASES.length) + 1}</span>
+            </div>
+            <div class="p-5 rounded-3xl bg-white dark:bg-night-900 border-2 border-amber-500/40 text-center space-y-2">
+              <i class="fa-solid fa-magnifying-glass text-2xl text-amber-400"></i>
+              <p class="text-sm font-bold leading-relaxed">"${c.clue}"</p>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              ${CODEX.map(b => {
+                let cls = 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-800';
+                if (picked) {
+                  if (b.id === c.answer) cls = 'bg-emerald-500/20 border-emerald-500 text-emerald-400';
+                  else if (b.id === picked) cls = 'bg-rose-500/20 border-rose-500 text-rose-400';
+                }
+                return `<button onclick="game.pickDetective('${b.id}')" ${picked ? 'disabled' : ''} class="py-3 rounded-xl font-display font-bold text-sm border-2 game-btn ${cls}">${b.id}</button>`;
+              }).join('')}
+            </div>
+            ${picked ? `
+              <div class="p-4 rounded-2xl border ${picked === c.answer ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-rose-500/10 border-rose-500/40'} text-xs leading-relaxed">
+                <p class="font-extrabold mb-1 ${picked === c.answer ? 'text-emerald-400' : 'text-rose-400'}">${picked === c.answer ? 'Case Solved! +10 XP' : 'Answer: ' + c.answer}</p>
+                <p>${c.why}</p>
+              </div>
+              <button onclick="game.detectiveIdx=(game.detectiveIdx+1)%DEFICIENCY_CASES.length; game.detectivePicked=null; document.getElementById('main-content').innerHTML=game.renderPractice()" class="w-full py-3.5 rounded-2xl bg-amber-500 text-slate-950 font-display font-bold game-btn">Next Case</button>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      pickDetective(id) {
+        if (this.detectivePicked) return;
+        this.detectivePicked = id;
+        const c = DEFICIENCY_CASES[this.detectiveIdx % DEFICIENCY_CASES.length];
+        const ok = id === c.answer;
+        this.recordVitaminStat([c.answer], ok);
+        if (ok) {
+          this.state.xp = (this.state.xp || 0) + 10;
+          this.save();
+          this.playTone(680, 0.12, 'triangle');
+        } else {
+          this.save();
+          this.playTone(200, 0.18, 'sawtooth');
+        }
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      // ---- 4. Word Scramble ----
+      renderScramble() {
+        const b = CODEX[this.scrambleIdx % CODEX.length];
+        const word = b.name.split('—')[1].trim().split(' ')[0].toUpperCase();
+        const scrambled = word.split('').sort((a, c) => (a.charCodeAt(0) + this.scrambleIdx) % 3 - (c.charCodeAt(0) + this.scrambleIdx) % 3).join('');
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-violet-400">${b.id}</span>
+            </div>
+            <div class="p-5 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+              <p class="text-xs text-slate-500">Unscramble the name of <strong>${b.id}</strong>:</p>
+              <p class="font-display text-2xl font-bold tracking-widest text-violet-400">${scrambled}</p>
+              <input id="scramble-in" type="text" placeholder="Type your answer..." onkeydown="if(event.key==='Enter') game.checkScramble()"
+                class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-bold text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              <button onclick="game.checkScramble()" class="w-full py-3 rounded-xl bg-violet-500 text-white font-bold text-xs game-btn">Submit</button>
+            </div>
+          </div>
+        `;
+      },
+
+      checkScramble() {
+        const b = CODEX[this.scrambleIdx % CODEX.length];
+        const target = b.name.split('—')[1].trim().split(' ')[0].toLowerCase();
+        const val = (document.getElementById('scramble-in')?.value || '').trim().toLowerCase();
+        if (val === target) {
+          this.recordVitaminStat([b.id], true);
+          this.state.xp = (this.state.xp || 0) + 12;
+          this.save();
+          this.playTone(700, 0.1, 'triangle');
+          this.toast('Correct! +12 XP!', 'bg-emerald-600 text-white');
+          this.scrambleIdx = (this.scrambleIdx + 1) % CODEX.length;
+        } else {
+          this.recordVitaminStat([b.id], false);
+          this.save();
+          this.playTone(200, 0.15, 'sawtooth');
+          this.toast(`Try again! Starts with "${target[0].toUpperCase()}"`, 'bg-rose-600 text-white');
+        }
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      // ---- 5. True or False Blitz ----
+      renderTrueFalse() {
+        const item = TRUE_FALSE_BANK[this.tfIdx % TRUE_FALSE_BANK.length];
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-cyan-400">Streak: ${this.tfStreak}</span>
+            </div>
+            <div class="p-6 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 text-center">
+              <p class="font-display text-base font-bold leading-snug">${item.q}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="game.answerTF(true)" class="py-4 rounded-2xl bg-emerald-500 text-white font-display font-bold text-sm game-btn">TRUE</button>
+              <button onclick="game.answerTF(false)" class="py-4 rounded-2xl bg-rose-500 text-white font-display font-bold text-sm game-btn">FALSE</button>
+            </div>
+          </div>
+        `;
+      },
+
+      answerTF(choice) {
+        const item = TRUE_FALSE_BANK[this.tfIdx % TRUE_FALSE_BANK.length];
+        const ok = choice === item.a;
+        this.recordVitaminStat(this.detectVitamins(`${item.q} ${item.why}`), ok);
+        if (ok) {
+          this.tfStreak++;
+          this.state.xp = (this.state.xp || 0) + 5;
+          this.save();
+          this.playTone(720, 0.08, 'triangle');
+          this.toast(`Right! +5 XP • ${item.why}`, 'bg-emerald-600 text-white');
+        } else {
+          this.tfStreak = 0;
+          this.save();
+          this.playTone(190, 0.14, 'sawtooth');
+          this.toast(`Oops! ${item.why}`, 'bg-rose-600 text-white');
+        }
+        this.tfIdx = (this.tfIdx + 1) % TRUE_FALSE_BANK.length;
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      // ---- 6. Food Finder (Randomized Options) ----
+      startFoodFinder() {
+        const base = FOOD_QUIZ_BANK[this.foodIdx % FOOD_QUIZ_BANK.length];
+        const sh = this.shuffleQuestionOptions(base.opts, base.ans);
+        this.foodCurrent = { b: base.b, opts: sh.options, ans: sh.correct };
+        this.foodPicked = null;
+        this.practiceMode = 'food';
+        this.navigate('practice');
+      },
+
+      renderFoodFinder() {
+        if (!this.foodCurrent) {
+          const base = FOOD_QUIZ_BANK[this.foodIdx % FOOD_QUIZ_BANK.length];
+          const sh = this.shuffleQuestionOptions(base.opts, base.ans);
+          this.foodCurrent = { b: base.b, opts: sh.options, ans: sh.correct };
+        }
+        const q = this.foodCurrent;
+        const picked = this.foodPicked;
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-lime-400">Food #${(this.foodIdx % FOOD_QUIZ_BANK.length) + 1}</span>
+            </div>
+            <div class="p-5 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 text-center">
+              <p class="font-display text-base font-bold">Which food is richest in <span class="text-lime-400">${q.b}</span>?</p>
+            </div>
+            <div class="space-y-2">
+              ${q.opts.map((opt, idx) => {
+                let cls = 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-800';
+                if (picked !== null) {
+                  if (idx === q.ans) cls = 'bg-emerald-500/20 border-emerald-500 text-emerald-400';
+                  else if (idx === picked) cls = 'bg-rose-500/20 border-rose-500 text-rose-400';
+                }
+                return `<button onclick="game.pickFood(${idx})" ${picked !== null ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border-2 text-left text-xs font-bold game-btn ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${picked !== null ? `
+              <button onclick="game.foodIdx=(game.foodIdx+1)%FOOD_QUIZ_BANK.length; game.startFoodFinder()" class="w-full py-3 rounded-2xl bg-lime-500 text-slate-950 font-bold text-xs game-btn">Next Food</button>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      pickFood(idx) {
+        if (this.foodPicked !== null || !this.foodCurrent) return;
+        this.foodPicked = idx;
+        const ok = idx === this.foodCurrent.ans;
+        this.recordVitaminStat([this.foodCurrent.b], ok);
+        if (ok) {
+          this.state.xp = (this.state.xp || 0) + 8;
+          this.save();
+          this.playTone(700, 0.1, 'triangle');
+          this.toast('Yum! Correct +8 XP!', 'bg-emerald-600 text-white');
+        } else {
+          this.save();
+          this.playTone(190, 0.15, 'sawtooth');
+        }
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      // ---- 7. Active Form Matcher ----
+      startFormMatcher() {
+        const left = this.shuffle(FORM_PAIRS.map(p => ({ b: p.b, label: p.std })));
+        const right = this.shuffle(FORM_PAIRS.map(p => ({ b: p.b, label: p.act })));
+        this.formState = { left, right, selLeft: null, matched: [] };
+        this.practiceMode = 'forms';
+        this.navigate('practice');
+      },
+
+      pickForm(side, bId) {
+        const f = this.formState;
+        if (!f || f.matched.includes(bId)) return;
+        if (side === 'left') {
+          f.selLeft = bId;
+          this.playTone(460, 0.06, 'sine');
+        } else if (f.selLeft) {
+          if (f.selLeft === bId) {
+            f.matched.push(bId);
+            f.selLeft = null;
+            this.playTone(720, 0.1, 'triangle');
+            if (f.matched.length === FORM_PAIRS.length) {
+              this.state.xp = (this.state.xp || 0) + 20;
+              this.save();
+              this.toast('All forms matched! +20 XP!', 'bg-emerald-600 text-white');
+            }
+          } else {
+            f.selLeft = null;
+            this.playTone(190, 0.14, 'sawtooth');
+            this.toast('Not a match — try again!', 'bg-rose-600 text-white');
+          }
+        }
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      renderFormMatcher() {
+        const f = this.formState;
+        const done = f.matched.length === FORM_PAIRS.length;
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-fuchsia-400">${f.matched.length}/${FORM_PAIRS.length}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="space-y-2">
+                ${f.left.map(item => {
+                  const matched = f.matched.includes(item.b);
+                  const active = f.selLeft === item.b;
+                  return `<button onclick="game.pickForm('left','${item.b}')" ${matched ? 'disabled' : ''} class="w-full py-2.5 px-2 rounded-xl text-[11px] font-bold border-2 game-btn ${matched ? 'bg-emerald-500/15 border-emerald-500 text-emerald-400 opacity-60' : active ? 'bg-fuchsia-500 text-white border-fuchsia-400' : 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-800'}">${item.label}</button>`;
+                }).join('')}
+              </div>
+              <div class="space-y-2">
+                ${f.right.map(item => {
+                  const matched = f.matched.includes(item.b);
+                  return `<button onclick="game.pickForm('right','${item.b}')" ${matched ? 'disabled' : ''} class="w-full py-2.5 px-2 rounded-xl text-[11px] font-bold border-2 game-btn ${matched ? 'bg-emerald-500/15 border-emerald-500 text-emerald-400 opacity-60' : 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-800 hover:border-fuchsia-400'}">${item.label}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            ${done ? `<button onclick="game.startFormMatcher()" class="w-full py-3 rounded-2xl bg-fuchsia-500 text-white font-bold text-xs game-btn">Play Again</button>` : ''}
+          </div>
+        `;
+      },
+
+      // ---- 8. Memory Flip Pairs ----
+      startMemoryGame() {
+        const subset = CODEX.slice(0, 6);
+        const cards = this.shuffle([
+          ...subset.map(b => ({ key: b.id, label: b.id, flipped: false, matched: false })),
+          ...subset.map(b => ({ key: b.id, label: b.name.split('—')[1].trim().split(' ')[0], flipped: false, matched: false }))
+        ]);
+        this.memState = { cards, open: [], lock: false };
+        this.practiceMode = 'memory';
+        this.navigate('practice');
+      },
+
+      flipMemCard(idx) {
+        const m = this.memState;
+        if (!m || m.lock || m.cards[idx].flipped || m.cards[idx].matched) return;
+        m.cards[idx].flipped = true;
+        m.open.push(idx);
+        this.playTone(500, 0.05, 'sine');
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+        if (m.open.length === 2) {
+          const [i1, i2] = m.open;
+          if (m.cards[i1].key === m.cards[i2].key) {
+            m.cards[i1].matched = true;
+            m.cards[i2].matched = true;
+            m.open = [];
+            this.playTone(760, 0.1, 'triangle');
+            if (m.cards.every(c => c.matched)) {
+              this.state.xp = (this.state.xp || 0) + 25;
+              this.save();
+              this.toast('Memory Master! +25 XP!', 'bg-emerald-600 text-white');
+            }
+            document.getElementById('main-content').innerHTML = this.renderPractice();
+          } else {
+            m.lock = true;
+            setTimeout(() => {
+              m.cards[i1].flipped = false;
+              m.cards[i2].flipped = false;
+              m.open = [];
+              m.lock = false;
+              if (this.view === 'practice' && this.practiceMode === 'memory') {
+                document.getElementById('main-content').innerHTML = this.renderPractice();
+              }
+            }, 700);
+          }
+        }
+      },
+
+      renderMemoryGame() {
+        const m = this.memState;
+        const done = m.cards.every(c => c.matched);
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-orange-400">Memory Flip</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              ${m.cards.map((c, idx) => `
+                <button onclick="game.flipMemCard(${idx})" class="h-20 rounded-2xl border-2 font-display font-bold text-xs px-1 game-btn ${
+                  c.matched ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
+                  : c.flipped ? 'bg-amber-500 text-slate-950 border-amber-400'
+                  : 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-800 text-slate-400'
+                }">${c.flipped || c.matched ? c.label : '?'}</button>
+              `).join('')}
+            </div>
+            ${done ? `<button onclick="game.startMemoryGame()" class="w-full py-3 rounded-2xl bg-orange-500 text-slate-950 font-bold text-xs game-btn">Play Again</button>` : ''}
+          </div>
+        `;
+      },
+
+      // ---- 9. Speed Typing Recall ----
+      renderTypingRecall() {
+        const b = CODEX[this.typeIdx % CODEX.length];
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-indigo-400">${b.id}</span>
+            </div>
+            <div class="p-5 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+              <p class="text-xs text-slate-500">What is the real name of <strong>${b.id}</strong>?</p>
+              <input id="type-in" type="text" placeholder="Type name..." onkeydown="if(event.key==='Enter') game.checkTyping()"
+                class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-bold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button onclick="game.checkTyping()" class="w-full py-3 rounded-xl bg-indigo-500 text-white font-bold text-xs game-btn">Submit</button>
+            </div>
+          </div>
+        `;
+      },
+
+      checkTyping() {
+        const b = CODEX[this.typeIdx % CODEX.length];
+        const target = b.name.split('—')[1].trim().toLowerCase();
+        const shortTarget = target.split(' ')[0];
+        const val = (document.getElementById('type-in')?.value || '').trim().toLowerCase();
+        if (val === target || val === shortTarget) {
+          this.recordVitaminStat([b.id], true);
+          this.state.xp = (this.state.xp || 0) + 15;
+          this.save();
+          this.playTone(720, 0.1, 'triangle');
+          this.toast('Spot on! +15 XP!', 'bg-emerald-600 text-white');
+          this.typeIdx = (this.typeIdx + 1) % CODEX.length;
+        } else {
+          this.recordVitaminStat([b.id], false);
+          this.save();
+          this.playTone(190, 0.15, 'sawtooth');
+          this.toast(`Hint: Starts with "${shortTarget[0].toUpperCase()}"`, 'bg-rose-600 text-white');
+        }
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      // ---- 10. 30s Lightning Quiz (Randomized Options) ----
+      startBlitz() {
+        if (this.blitzTimer) clearInterval(this.blitzTimer);
+        const deck = this.shuffle(QUESTIONS).map(q => {
+          const sh = this.shuffleQuestionOptions(q.options, q.correct);
+          return { ...q, options: sh.options, correct: sh.correct };
+        });
+        this.blitzState = { left: 30, score: 0, idx: 0, over: false, deck };
+        this.practiceMode = 'blitz';
+        this.navigate('practice');
+        this.blitzTimer = setInterval(() => {
+          if (!this.blitzState || this.view !== 'practice' || this.practiceMode !== 'blitz') {
+            clearInterval(this.blitzTimer);
+            this.blitzTimer = null;
+            return;
+          }
+          this.blitzState.left--;
+          const hud = document.getElementById('blitz-hud');
+          if (hud) hud.textContent = `${this.blitzState.left}s • ${this.blitzState.score} pts`;
+          if (this.blitzState.left <= 0) {
+            clearInterval(this.blitzTimer);
+            this.blitzTimer = null;
+            this.blitzState.over = true;
+            const bonus = this.blitzState.score * 4;
+            this.state.xp = (this.state.xp || 0) + bonus;
+            this.save();
+            document.getElementById('main-content').innerHTML = this.renderPractice();
+          }
+        }, 1000);
+      },
+
+      renderBlitz() {
+        const b = this.blitzState;
+        if (b.over) {
+          return `
+            <div class="space-y-4 pop-in text-center p-6 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800">
+              <i class="fa-solid fa-stopwatch text-4xl text-rose-500"></i>
+              <h3 class="font-display text-2xl font-bold">Time's Up!</h3>
+              <p class="text-sm font-bold text-emerald-500">${b.score} Correct • +${b.score * 4} XP!</p>
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 font-bold text-xs game-btn">Arena</button>
+                <button onclick="game.startBlitz()" class="py-3 rounded-2xl bg-rose-500 text-white font-bold text-xs game-btn">Play Again</button>
+              </div>
+            </div>
+          `;
+        }
+        const q = b.deck[b.idx % b.deck.length];
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <button onclick="clearInterval(game.blitzTimer); game.blitzTimer=null; game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span id="blitz-hud" class="text-xs font-mono font-bold text-rose-400">${b.left}s • ${b.score} pts</span>
+            </div>
+            <div class="p-5 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800">
+              <p class="font-display text-sm font-bold leading-snug">${q.prompt}</p>
+            </div>
+            <div class="space-y-2">
+              ${q.options.map((opt, idx) => `<button onclick="game.answerBlitz(${idx})" class="w-full p-3 rounded-2xl bg-white dark:bg-night-900 border-2 border-slate-200 dark:border-slate-800 hover:border-rose-400 text-left text-xs font-bold game-btn">${opt}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      answerBlitz(idx) {
+        const b = this.blitzState;
+        if (!b || b.over) return;
+        const q = b.deck[b.idx % b.deck.length];
+        const ok = idx === q.correct;
+        this.recordVitaminStat(this.detectVitamins(`${q.prompt} ${q.tip}`), ok);
+        if (ok) {
+          b.score++;
+          this.playTone(720, 0.06, 'triangle');
+        } else {
+          this.playTone(190, 0.1, 'sawtooth');
+        }
+        b.idx = (b.idx + 1) % b.deck.length;
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      // ---- 10. 30s Lightning Quiz ----
+      startBlitz() {
+        if (this.blitzTimer) clearInterval(this.blitzTimer);
+        this.blitzState = { left: 30, score: 0, idx: 0, over: false };
+        this.practiceMode = 'blitz';
+        this.navigate('practice');
+        this.blitzTimer = setInterval(() => {
+          if (!this.blitzState || this.view !== 'practice' || this.practiceMode !== 'blitz') {
+            clearInterval(this.blitzTimer);
+            this.blitzTimer = null;
+            return;
+          }
+          this.blitzState.left--;
+          const hud = document.getElementById('blitz-hud');
+          if (hud) hud.textContent = `${this.blitzState.left}s • ${this.blitzState.score} pts`;
+          if (this.blitzState.left <= 0) {
+            clearInterval(this.blitzTimer);
+            this.blitzTimer = null;
+            this.blitzState.over = true;
+            const bonus = this.blitzState.score * 2;
+            this.state.coins = (this.state.coins || 0) + bonus;
+            this.save();
+            document.getElementById('main-content').innerHTML = this.renderPractice();
+          }
+        }, 1000);
+      },
+
+      renderBlitz() {
+        const b = this.blitzState;
+        if (b.over) {
+          return `
+            <div class="space-y-4 pop-in text-center p-6 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800">
+              <i class="fa-solid fa-stopwatch text-4xl text-rose-500"></i>
+              <h3 class="font-display text-2xl font-bold">Time's Up!</h3>
+              <p class="text-sm font-bold text-emerald-500">${b.score} Correct • +${b.score * 2} Gold Coins!</p>
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 font-bold text-xs game-btn">Arena</button>
+                <button onclick="game.startBlitz()" class="py-3 rounded-2xl bg-rose-500 text-white font-bold text-xs game-btn">Play Again</button>
+              </div>
+            </div>
+          `;
+        }
+        const q = QUESTIONS[b.idx % QUESTIONS.length];
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <button onclick="clearInterval(game.blitzTimer); game.blitzTimer=null; game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span id="blitz-hud" class="text-xs font-mono font-bold text-rose-400">${b.left}s • ${b.score} pts</span>
+            </div>
+            <div class="p-5 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800">
+              <p class="font-display text-sm font-bold leading-snug">${q.prompt}</p>
+            </div>
+            <div class="space-y-2">
+              ${q.options.map((opt, idx) => `<button onclick="game.answerBlitz(${idx})" class="w-full p-3 rounded-2xl bg-white dark:bg-night-900 border-2 border-slate-200 dark:border-slate-800 hover:border-rose-400 text-left text-xs font-bold game-btn">${opt}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      answerBlitz(idx) {
+        const b = this.blitzState;
+        if (!b || b.over) return;
+        const q = QUESTIONS[b.idx % QUESTIONS.length];
+        if (idx === q.correct) {
+          b.score++;
+          this.playTone(720, 0.06, 'triangle');
+        } else {
+          this.playTone(190, 0.1, 'sawtooth');
+        }
+        b.idx = (b.idx + 1) % QUESTIONS.length;
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      // ---- 11. Order the 8 ----
+      startOrderEight() {
+        const target = CODEX.map(b => b.id);
+        this.orderState = { target, pool: this.shuffle(target), nextIdx: 0 };
+        this.practiceMode = 'order';
+        this.navigate('practice');
+      },
+
+      tapOrder(id) {
+        const o = this.orderState;
+        if (!o) return;
+        if (id === o.target[o.nextIdx]) {
+          o.nextIdx++;
+          this.playTone(460 + o.nextIdx * 55, 0.07, 'triangle');
+          if (o.nextIdx === o.target.length) {
+            this.state.xp = (this.state.xp || 0) + 10;
+            this.save();
+            this.toast('Perfect Order! +10 XP!', 'bg-emerald-600 text-white');
+          }
+        } else {
+          this.playTone(180, 0.14, 'sawtooth');
+          this.toast(`Next is ${o.target[o.nextIdx]}!`, 'bg-rose-600 text-white');
+        }
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      renderOrderEight() {
+        const o = this.orderState;
+        const done = o.nextIdx === o.target.length;
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-teal-400">${o.nextIdx}/8</span>
+            </div>
+            <p class="text-xs text-slate-500 text-center">Tap all 8 B vitamins in order from <strong>B1</strong> to <strong>B12</strong>!</p>
+            <div class="grid grid-cols-4 gap-2">
+              ${o.pool.map(id => {
+                const picked = o.target.indexOf(id) < o.nextIdx;
+                return `<button onclick="game.tapOrder('${id}')" ${picked ? 'disabled' : ''} class="py-3.5 rounded-xl font-display font-bold text-sm border-2 game-btn ${picked ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400 opacity-60' : 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-800 hover:border-teal-400'}">${id}</button>`;
+              }).join('')}
+            </div>
+            ${done ? `<button onclick="game.startOrderEight()" class="w-full py-3 rounded-2xl bg-teal-500 text-slate-950 font-bold text-xs game-btn">Play Again</button>` : ''}
+          </div>
+        `;
+      },
+
+      // ---- 12. Odd One Out (Randomized Options) ----
+      startOddOneOut() {
+        const base = ODD_ONE_OUT_BANK[this.oddIdx % ODD_ONE_OUT_BANK.length];
+        const sh = this.shuffleQuestionOptions(base.opts, base.ans);
+        this.oddCurrent = { prompt: base.prompt, why: base.why, opts: sh.options, ans: sh.correct };
+        this.oddPicked = null;
+        this.practiceMode = 'odd';
+        this.navigate('practice');
+      },
+
+      renderOddOneOut() {
+        if (!this.oddCurrent) {
+          const base = ODD_ONE_OUT_BANK[this.oddIdx % ODD_ONE_OUT_BANK.length];
+          const sh = this.shuffleQuestionOptions(base.opts, base.ans);
+          this.oddCurrent = { prompt: base.prompt, why: base.why, opts: sh.options, ans: sh.correct };
+        }
+        const q = this.oddCurrent;
+        const picked = this.oddPicked;
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-purple-400">Odd One Out</span>
+            </div>
+            <div class="p-5 rounded-3xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 text-center">
+              <p class="font-display text-base font-bold">${q.prompt}</p>
+            </div>
+            <div class="space-y-2">
+              ${q.opts.map((opt, idx) => {
+                let cls = 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-800';
+                if (picked !== null) {
+                  if (idx === q.ans) cls = 'bg-emerald-500/20 border-emerald-500 text-emerald-400';
+                  else if (idx === picked) cls = 'bg-rose-500/20 border-rose-500 text-rose-400';
+                }
+                return `<button onclick="game.pickOdd(${idx})" ${picked !== null ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border-2 text-left text-xs font-bold game-btn ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${picked !== null ? `
+              <div class="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-xs">${q.why}</div>
+              <button onclick="game.oddIdx=(game.oddIdx+1)%ODD_ONE_OUT_BANK.length; game.startOddOneOut()" class="w-full py-3 rounded-2xl bg-purple-500 text-white font-bold text-xs game-btn">Next</button>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      pickOdd(idx) {
+        if (this.oddPicked !== null || !this.oddCurrent) return;
+        this.oddPicked = idx;
+        const ok = idx === this.oddCurrent.ans;
+        this.recordVitaminStat(this.detectVitamins(`${this.oddCurrent.prompt} ${this.oddCurrent.why}`), ok);
+        if (ok) {
+          this.state.xp = (this.state.xp || 0) + 10;
+          this.save();
+          this.playTone(700, 0.1, 'triangle');
+          this.toast('Nailed it! +10 XP!', 'bg-emerald-600 text-white');
+        } else {
+          this.save();
+          this.playTone(190, 0.14, 'sawtooth');
+        }
+        document.getElementById('main-content').innerHTML = this.renderPractice();
+      },
+
+      // ---- 13. Condition Decoder ----
+      renderDeficiencyDecoder() {
+        const list = [
+          { name: 'Beriberi', ans: 'B1', tip: 'Severe Thiamine deficiency affecting nerves & heart.' },
+          { name: 'Pellagra (3 Ds)', ans: 'B3', tip: 'Severe Niacin deficiency.' },
+          { name: 'Cracked mouth corners', ans: 'B2', tip: 'Classic low Riboflavin sign.' },
+          { name: 'Pernicious Anemia', ans: 'B12', tip: 'B12 absorption failure (Intrinsic Factor).' },
+          { name: 'Neural Tube Defects', ans: 'B9', tip: 'Low Folate during early pregnancy.' }
+        ];
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <button onclick="game.practiceMode='hub'; game.navigate('practice')" class="text-xs font-bold text-slate-400 hover:text-amber-500"><i class="fa-solid fa-arrow-left mr-1"></i> Arena</button>
+              <span class="text-xs font-mono font-bold text-pink-400">Condition Decoder</span>
+            </div>
+            <div class="space-y-2.5">
+              ${list.map(c => `
+                <details class="rounded-2xl p-4 bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800">
+                  <summary class="font-display text-sm font-bold cursor-pointer flex justify-between items-center">
+                    <span>${c.name}</span>
+                    <span class="text-[11px] font-mono text-pink-400">Tap to reveal</span>
+                  </summary>
+                  <p class="text-xs text-slate-500 dark:text-slate-300 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800"><strong class="text-emerald-400">${c.ans}</strong> — ${c.tip}</p>
+                </details>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      // ==================== SHOP ====================
+      buyOrEquipItem(id) {
+        const item = SHOP_ITEMS.find(i => i.id === id);
+        if (!item) return;
+        const owned = this.state.ownedItems.includes(id);
+        if (!owned) {
+          if ((this.state.coins || 0) < item.price) {
+            this.toast('Not enough Gold Coins!', 'bg-rose-600 text-white');
+            return;
+          }
+          this.state.coins -= item.price;
+          this.state.ownedItems.push(id);
+          this.playTone(740, 0.12, 'triangle');
+          this.toast(`Purchased ${item.name}!`, 'bg-emerald-600 text-white');
+        }
+        if (item.type === 'icon') this.state.avatar = item.id;
+        else this.state.equipped[item.type] = this.state.equipped[item.type] === item.id ? (item.type === 'hat' || item.type === 'accessory' ? null : 'default') : item.id;
+        this.save();
+        document.getElementById('main-content').innerHTML = this.renderShop();
+      },
+
+      renderShop() {
+        const tabs = ['all', 'hat', 'outfit', 'accessory', 'prop', 'pet', 'icon', 'backdrop'];
+        const items = this.shopTab === 'all' ? SHOP_ITEMS : SHOP_ITEMS.filter(i => i.type === this.shopTab);
+        return `
+          <div class="space-y-4 pop-in">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-display text-xl font-bold">Hero Shop</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Spend gold coins on icons, gear &amp; outfits</p>
+              </div>
+              <div class="px-3 py-1.5 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-yellow-500 font-mono font-bold text-xs">
+                <i class="fa-solid fa-coins mr-1"></i>${this.state.coins || 0}
+              </div>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              ${tabs.map(t => `<button onclick="game.shopTab='${t}'; document.getElementById('main-content').innerHTML=game.renderShop()"
+                class="px-3 py-1.5 rounded-full text-[11px] font-bold capitalize shrink-0 game-btn ${this.shopTab === t ? 'bg-amber-500 text-slate-950' : 'bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 text-slate-500'}">${t}</button>`).join('')}
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${items.map(item => {
+                const owned = this.state.ownedItems.includes(item.id);
+                const equipped = item.type === 'icon' ? this.state.avatar === item.id : this.state.equipped[item.type] === item.id;
+                return `
+                  <div class="p-3.5 rounded-2xl bg-white dark:bg-night-900 border-2 ${equipped ? 'border-emerald-500' : 'border-slate-200 dark:border-slate-800'} flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                      <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${item.bg || 'from-amber-400 to-orange-500'} flex items-center justify-center text-white text-base">
+                        <i class="fa-solid ${item.icon || (item.type === 'hat' ? 'fa-hat-wizard' : item.type === 'outfit' ? 'fa-shirt' : item.type === 'accessory' ? 'fa-glasses' : 'fa-image')}"></i>
+                      </div>
+                      <h3 class="font-display text-xs font-bold">${item.name}</h3>
+                      <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">${item.desc}</p>
+                    </div>
+                    <button onclick="game.buyOrEquipItem('${item.id}')" class="w-full py-2 rounded-xl text-[11px] font-bold game-btn ${
+                      equipped ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/40'
+                      : owned ? 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                      : 'bg-yellow-500 text-slate-950'
+                    }">${equipped ? 'Equipped' : owned ? 'Equip' : `${item.price} Coins`}</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      tapHero() {
+        const tips = [
+          'B2 turns extra pee bright yellow!',
+          'Take B-Complex with breakfast!',
+          'B12 is only in animal foods!',
+          'Cooked egg yolks are rich in Biotin!',
+          'B9 (Folate) loves leafy greens!',
+          'Check the Shop to dress me up!'
+        ];
+        this.heroQuote = tips[Math.floor(Math.random() * tips.length)];
+        this.playTone(620, 0.08, 'triangle');
+        document.getElementById('main-content').innerHTML = this.renderProfile();
+      },
+
+      renderHeroCharacter() {
+        const eq = this.state.equipped || {};
+        const bgItem = SHOP_ITEMS.find(i => i.id === eq.backdrop);
+        const bgClass = bgItem ? bgItem.bg : 'from-slate-900 via-indigo-950 to-violet-950';
+        const prog = this.getLevelProgress();
+
+        const outfits = {
+          default: { main: '#3b82f6', dark: '#1d4ed8', trim: '#93c5fd', scarf: '#fb7185' },
+          outfit_lab: { main: '#f8fafc', dark: '#cbd5e1', trim: '#38bdf8', scarf: '#0ea5e9' },
+          outfit_emerald: { main: '#10b981', dark: '#047857', trim: '#a7f3d0', scarf: '#fbbf24' },
+          outfit_cape: { main: '#334155', dark: '#1e293b', trim: '#f87171', scarf: '#ef4444' },
+          outfit_cyber: { main: '#0f172a', dark: '#020617', trim: '#22d3ee', scarf: '#06b6d4' },
+          outfit_royal: { main: '#7c3aed', dark: '#4c1d95', trim: '#fcd34d', scarf: '#f472b6' }
+        };
+        const o = outfits[eq.outfit] || outfits.default;
+
+        return `
+          <div onclick="game.tapHero()" class="rounded-3xl p-4 bg-gradient-to-br ${bgClass} border border-white/15 relative overflow-hidden cursor-pointer select-none game-btn mb-3 shadow-xl">
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-32 h-7 bg-amber-300/20 rounded-full blur-xl pointer-events-none"></div>
+            <div class="absolute -top-6 -left-6 w-24 h-24 bg-pink-400/15 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between mb-1 relative z-10">
+              <span class="text-[10px] font-bold text-amber-100 bg-black/40 backdrop-blur-sm border border-white/15 rounded-full px-2.5 py-1 truncate max-w-[75%]">${this.heroQuote}</span>
+              <span class="text-[10px] font-mono font-bold text-emerald-300 bg-black/40 backdrop-blur-sm border border-emerald-400/25 rounded-full px-2 py-0.5">LV ${prog.level}</span>
+            </div>
+
+            <svg viewBox="0 0 220 155" class="w-52 h-40 mx-auto drop-shadow-2xl relative z-10 overflow-visible">
+              <defs>
+                <linearGradient id="chibiSkin" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff8f1"/>
+                  <stop offset="100%" stop-color="#fed7aa"/>
+                </linearGradient>
+                <linearGradient id="chibiHair" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#312e81"/>
+                </linearGradient>
+                <linearGradient id="chibiEye" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1e1b4b"/>
+                  <stop offset="55%" stop-color="#3b82f6"/>
+                  <stop offset="100%" stop-color="#67e8f9"/>
+                </linearGradient>
+                <linearGradient id="chibiOutfit" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${o.main}"/>
+                  <stop offset="100%" stop-color="${o.dark}"/>
+                </linearGradient>
+                <linearGradient id="chibiGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="55%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+                <linearGradient id="chibiCape" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fb7185"/>
+                  <stop offset="100%" stop-color="#be123c"/>
+                </linearGradient>
+                <filter id="cuteGlow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Soft Floating Sparkles -->
+              <circle cx="34" cy="34" r="2.2" fill="#fde047" opacity="0.85" class="float-slow"/>
+              <circle cx="148" cy="28" r="1.8" fill="#f9a8d4" opacity="0.85" class="float-slow" style="animation-delay:0.7s"/>
+              <circle cx="28" cy="78" r="1.6" fill="#67e8f9" opacity="0.75" class="float-slow" style="animation-delay:1.2s"/>
+
+              <!-- Soft Ground Shadow -->
+              <ellipse cx="90" cy="142" rx="34" ry="6" fill="#000000" opacity="0.32"/>
+
+              <!-- Cute Back Cape -->
+              ${eq.outfit === 'outfit_cape' ? `
+                <path d="M62 95 C46 105 38 122 36 135 Q90 144 144 135 C142 122 134 105 118 95 Z" fill="url(#chibiCape)" stroke="#4c0519" stroke-width="2" stroke-linejoin="round"/>
+              ` : ''}
+              ${eq.outfit === 'outfit_royal' ? `
+                <path d="M60 95 C44 108 38 124 38 136 Q90 145 142 136 C142 124 136 108 120 95 Z" fill="#4c1d95" stroke="#fcd34d" stroke-width="2" stroke-linejoin="round"/>
+              ` : ''}
+
+              <!-- Cute Floating Pets -->
+              ${eq.pet === 'pet_bee' ? `
+                <g transform="translate(168,58)" class="float-slow" filter="url(#cuteGlow)">
+                  <ellipse cx="-6" cy="-7" rx="8" ry="4" fill="#e0f2fe" opacity="0.92" transform="rotate(-24 -6 -7)"/>
+                  <ellipse cx="6" cy="-7" rx="8" ry="4" fill="#e0f2fe" opacity="0.92" transform="rotate(24 6 -7)"/>
+                  <ellipse cx="0" cy="0" rx="10" ry="8" fill="url(#chibiGold)" stroke="#1e293b" stroke-width="1.8"/>
+                  <path d="M-3 -7.5 V7.5 M3 -7.5 V7.5" stroke="#1e293b" stroke-width="2.2"/>
+                  <circle cx="-5.5" cy="-1" r="1.6" fill="#0f172a"/>
+                  <circle cx="-6" cy="-1.6" r="0.6" fill="#fff"/>
+                </g>
+              ` : ''}
+              ${eq.pet === 'pet_sprout' ? `
+                <g transform="translate(168,62)" class="float-slow">
+                  <path d="M0 9 C0 2 0 -4 0 -8" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M0 -4 C-13 -14 -14 2 0 0 Z" fill="#4ade80" stroke="#14532d" stroke-width="1.4"/>
+                  <path d="M0 -4 C13 -14 14 2 0 0 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.4"/>
+                  <circle cx="0" cy="5" r="7" fill="#dcfce7" stroke="#166534" stroke-width="1.4"/>
+                  <circle cx="-2.4" cy="4.5" r="1.1" fill="#14532d"/>
+                  <circle cx="2.4" cy="4.5" r="1.1" fill="#14532d"/>
+                </g>
+              ` : ''}
+              ${eq.pet === 'pet_orb' ? `
+                <g transform="translate(168,58)" class="float-slow" filter="url(#cuteGlow)">
+                  <ellipse cx="0" cy="0" rx="14" ry="4.5" fill="none" stroke="#67e8f9" stroke-width="1.5" transform="rotate(-25)"/>
+                  <circle cx="0" cy="0" r="8" fill="#38bdf8" stroke="#f0f9ff" stroke-width="1.5"/>
+                  <circle cx="-2.5" cy="-2" r="2.2" fill="#ffffff"/>
+                  <circle cx="2.5" cy="1" r="1" fill="#f0f9ff"/>
+                </g>
+              ` : ''}
+
+              <!-- Cute Rounded Sneakers -->
+              <rect x="69" y="129" width="17" height="11" rx="5.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="94" y="129" width="17" height="11" rx="5.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+              <path d="M72 135 H83 M97 135 H108" stroke="${o.trim}" stroke-width="2" stroke-linecap="round"/>
+
+              <!-- Cozy Chibi Body / Tunic (1:1.6 Cute Proportions) -->
+              <path d="M67 93 C67 87 113 87 113 93 L118 124 C119 130 113 133 107 133 H73 C67 133 61 130 62 124 Z"
+                    fill="url(#chibiOutfit)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+
+              <!-- Cute Outfit Details -->
+              ${eq.outfit === 'outfit_lab' ? `
+                <path d="M81 91 L90 107 L99 91 Z" fill="#1e293b"/>
+                <line x1="90" y1="107" x2="90" y2="133" stroke="#94a3b8" stroke-width="2"/>
+                <rect x="97" y="108" width="11" height="9" rx="2.5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+                <rect x="100" y="104" width="2.8" height="5" rx="1" fill="#38bdf8"/>
+              ` : eq.outfit === 'outfit_cyber' ? `
+                <rect x="74" y="99" width="32" height="22" rx="7" fill="#0f172a" stroke="#22d3ee" stroke-width="1.8"/>
+                <circle cx="90" cy="110" r="5" fill="#083344" stroke="#67e8f9" stroke-width="1.8" filter="url(#cuteGlow)"/>
+                <circle cx="90" cy="110" r="2" fill="#e0f2fe"/>
+              ` : eq.outfit === 'outfit_royal' ? `
+                <rect x="86" y="92" width="8" height="41" rx="3" fill="url(#chibiGold)"/>
+                <circle cx="90" cy="106" r="4.5" fill="#f472b6" stroke="#fde047" stroke-width="1.5"/>
+              ` : `
+                <circle cx="90" cy="110" r="8.5" fill="#fbbf24" stroke="#1e293b" stroke-width="1.6"/>
+                <text x="90" y="114" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1e293b" font-family="Fredoka, Inter, sans-serif">B</text>
+              `}
+
+              <!-- Stubby Cute Arms & Mittens -->
+              <path d="M68 99 C57 103 52 111 53 117" fill="none" stroke="${o.main}" stroke-width="12" stroke-linecap="round"/>
+              <path d="M112 99 C123 103 128 111 127 117" fill="none" stroke="${o.main}" stroke-width="12" stroke-linecap="round"/>
+              <circle cx="53" cy="118" r="6.5" fill="url(#chibiSkin)" stroke="#1e293b" stroke-width="2"/>
+              <circle cx="127" cy="118" r="6.5" fill="url(#chibiSkin)" stroke="#1e293b" stroke-width="2"/>
+
+              <!-- Cute Handheld Props -->
+              ${eq.prop === 'prop_flask' ? `
+                <g transform="translate(41,105)" filter="url(#cuteGlow)">
+                  <rect x="-3.5" y="-12" width="7" height="7" rx="2" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+                  <circle cx="0" cy="4" r="10" fill="#fef08a" fill-opacity="0.9" stroke="#1e293b" stroke-width="1.8"/>
+                  <path d="M-8 4 A8 8 0 0 0 8 4 Z" fill="#f97316"/>
+                  <circle cx="-3" cy="0" r="2.2" fill="#ffffff" opacity="0.75"/>
+                </g>
+              ` : ''}
+              ${eq.prop === 'prop_bolt' ? `
+                <g transform="translate(41,98)" filter="url(#cuteGlow)">
+                  <polygon points="4,-16 -8,2 0,2 -4,18 10,-2 1,-2" fill="url(#chibiGold)" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+                </g>
+              ` : ''}
+              ${eq.prop === 'prop_book' ? `
+                <g transform="translate(30,99) rotate(-10)">
+                  <rect x="0" y="0" width="20" height="24" rx="4" fill="#38bdf8" stroke="#1e293b" stroke-width="1.8"/>
+                  <path d="M4 0 V24" stroke="#fde047" stroke-width="2.5"/>
+                  <circle cx="12" cy="12" r="4" fill="#fde047"/>
+                </g>
+              ` : ''}
+              ${eq.prop === 'prop_trophy' ? `
+                <g transform="translate(41,102)" filter="url(#cuteGlow)">
+                  <path d="M-9,-10 H9 V-2 C9,6 -9,6 -9,-2 Z" fill="url(#chibiGold)" stroke="#1e293b" stroke-width="1.8"/>
+                  <rect x="-3" y="5" width="6" height="5" fill="#d97706" stroke="#1e293b" stroke-width="1.4"/>
+                  <rect x="-7" y="10" width="14" height="4.5" rx="2" fill="#92400e" stroke="#1e293b" stroke-width="1.4"/>
+                </g>
+              ` : ''}
+
+              <!-- Cozy Rounded Scarf -->
+              <rect x="68" y="86" width="44" height="10" rx="5" fill="${o.scarf}" stroke="#1e293b" stroke-width="2"/>
+              <path d="M101 92 L114 106 C116 108 112 112 109 110 L96 96 Z" fill="${o.scarf}" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+
+              <!-- Back Fluffy Hair Layer -->
+              <ellipse cx="90" cy="58" rx="37" ry="33" fill="#312e81" stroke="#1e293b" stroke-width="2.2"/>
+
+              <!-- Cute Chibi Head (Big, Soft & Rounded) -->
+              <rect x="57" y="34" width="66" height="56" rx="28" fill="url(#chibiSkin)" stroke="#1e293b" stroke-width="2.2"/>
+
+              <!-- Soft Rosy Blush Cheeks -->
+              <ellipse cx="69" cy="69" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.48"/>
+              <ellipse cx="111" cy="69" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.48"/>
+
+              <!-- Big Sparkling Chibi Eyes -->
+              <g>
+                <ellipse cx="75.5" cy="61" rx="7.2" ry="8.8" fill="url(#chibiEye)" stroke="#1e293b" stroke-width="1.8"/>
+                <ellipse cx="75.5" cy="62" rx="3.4" ry="4.4" fill="#0f172a"/>
+                <circle cx="72.8" cy="57" r="2.7" fill="#ffffff"/>
+                <circle cx="78.5" cy="64.5" r="1.4" fill="#e0f2fe"/>
+              </g>
+              <g>
+                <ellipse cx="104.5" cy="61" rx="7.2" ry="8.8" fill="url(#chibiEye)" stroke="#1e293b" stroke-width="1.8"/>
+                <ellipse cx="104.5" cy="62" rx="3.4" ry="4.4" fill="#0f172a"/>
+                <circle cx="101.8" cy="57" r="2.7" fill="#ffffff"/>
+                <circle cx="107.5" cy="64.5" r="1.4" fill="#e0f2fe"/>
+              </g>
+
+              <!-- Happy Cute Smile -->
+              <path d="M84.5 72 Q90 78 95.5 72" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+
+              <!-- Fluffy Front Bangs + Cute Ahoge Hair Tuft -->
+              <path d="M55 52 C55 24 125 24 125 52 C117 44 109 42 103 49 C98 41 91 40 87 48 C81 40 73 41 68 49 C62 43 57 46 55 52 Z"
+                    fill="url(#chibiHair)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M88 29 C84 17 98 12 97 22 C96 26 92 27 91 29 Z" fill="#6366f1" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M68 38 Q90 31 112 38" fill="none" stroke="#a5b4fc" stroke-width="2.8" stroke-linecap="round" opacity="0.7"/>
+
+              <!-- Cute Face Accessories -->
+              ${eq.accessory === 'acc_glasses' ? `
+                <g>
+                  <circle cx="75.5" cy="61" r="10.5" fill="#bae6fd" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2.2"/>
+                  <circle cx="104.5" cy="61" r="10.5" fill="#bae6fd" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2.2"/>
+                  <path d="M86 61 H94" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+              ` : ''}
+              ${eq.accessory === 'acc_shades' ? `
+                <g>
+                  <rect x="64" y="54" width="23" height="14" rx="5" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8"/>
+                  <rect x="93" y="54" width="23" height="14" rx="5" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8"/>
+                  <path d="M87 59 H93" stroke="#fbbf24" stroke-width="2.2"/>
+                  <path d="M69 57 L75 64 M98 57 L104 64" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>
+                </g>
+              ` : ''}
+              ${eq.accessory === 'acc_visor' ? `
+                <g filter="url(#cuteGlow)">
+                  <rect x="61" y="53" width="58" height="16" rx="8" fill="#06b6d4" fill-opacity="0.82" stroke="#e0f2fe" stroke-width="1.8"/>
+                  <path d="M68 58 H96" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+                </g>
+              ` : ''}
+              ${eq.accessory === 'acc_monocle' ? `
+                <g>
+                  <circle cx="104.5" cy="61" r="11" fill="#fef08a" fill-opacity="0.16" stroke="url(#chibiGold)" stroke-width="2.5"/>
+                  <path d="M115 62 C121 71 117 80 119 88" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="2 2"/>
+                </g>
+              ` : ''}
+
+              <!-- Cute Fitted Hats & Headgear -->
+              ${eq.hat === 'hat_cap' ? `
+                <g>
+                  <path d="M58 37 C58 17 122 17 122 37 Z" fill="#f59e0b" stroke="#1e293b" stroke-width="2.2"/>
+                  <path d="M80 34 C102 31 124 34 128 40 C118 45 96 43 80 39 Z" fill="#d97706" stroke="#1e293b" stroke-width="2"/>
+                  <circle cx="90" cy="27" r="5" fill="#1e293b"/>
+                  <text x="90" y="30" text-anchor="middle" font-size="6.8" font-weight="900" fill="#fde047">B</text>
+                </g>
+              ` : ''}
+              ${eq.hat === 'hat_wizard' ? `
+                <g>
+                  <ellipse cx="90" cy="31" rx="38" ry="8.5" fill="#5b21b6" stroke="#1e293b" stroke-width="2"/>
+                  <path d="M62 30 L94 2 L118 30 Z" fill="#7c3aed" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M66 28 Q90 23 114 28" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+                  <circle cx="93" cy="14" r="2.4" fill="#fde047"/>
+                </g>
+              ` : ''}
+              ${eq.hat === 'hat_crown' ? `
+                <g filter="url(#cuteGlow)">
+                  <path d="M67 30 L70 11 L81 22 L90 7 L99 22 L110 11 L113 30 Z" fill="url(#chibiGold)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="90" cy="23" r="3.2" fill="#fb7185"/>
+                  <circle cx="77" cy="25" r="2.2" fill="#38bdf8"/>
+                  <circle cx="103" cy="25" r="2.2" fill="#4ade80"/>
+                </g>
+              ` : ''}
+              ${eq.hat === 'hat_grad' ? `
+                <g>
+                  <rect x="69" y="27" width="42" height="7" rx="3" fill="#1e293b"/>
+                  <polygon points="90,8 54,21 90,31 126,21" fill="#0f172a" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M90 20 L120 22 L121 39" fill="none" stroke="#fbbf24" stroke-width="2.2"/>
+                </g>
+              ` : ''}
+              ${eq.hat === 'hat_halo' ? `
+                <g filter="url(#cuteGlow)" class="float-slow">
+                  <ellipse cx="90" cy="12" rx="22" ry="5.5" fill="none" stroke="#fef08a" stroke-width="4.5"/>
+                  <ellipse cx="90" cy="12" rx="22" ry="5.5" fill="none" stroke="#ffffff" stroke-width="1.3"/>
+                </g>
+              ` : ''}
+              ${eq.hat === 'hat_phones' ? `
+                <g>
+                  <path d="M55 58 C55 16 125 16 125 58" fill="none" stroke="#38bdf8" stroke-width="6"/>
+                  <rect x="47" y="50" width="12" height="20" rx="6" fill="#0284c7" stroke="#1e293b" stroke-width="2"/>
+                  <rect x="121" y="50" width="12" height="20" rx="6" fill="#0284c7" stroke="#1e293b" stroke-width="2"/>
+                </g>
+              ` : ''}
+            </svg>
+            <p class="text-[10px] text-slate-200/85 relative z-10">Tap Hero • Visit <strong>Shop</strong> to equip pets, props &amp; gear</p>
+          </div>
+        `;
+      },
+
+      // ==================== HERO PROFILE ====================
+      renderProfile() {
+        const acc = this.state.totalAnswered ? Math.round((this.state.totalCorrect / this.state.totalAnswered) * 100) : 0;
+        const prog = this.getLevelProgress();
+        const currentAv = AVATARS.find(a => a.id === this.state.avatar) || AVATARS[0];
+
+        return `
+          <div class="space-y-4 pop-in">
+            <!-- Hero Identity Card -->
+            <div class="rounded-3xl p-5 bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 text-center shadow-sm">
+              <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br ${currentAv.bg} flex items-center justify-center text-white text-2xl shadow-lg">
+                <i class="fa-solid ${currentAv.icon}"></i>
+              </div>
+              <div class="flex items-center justify-center gap-2">
+                <input id="profile-username-input" type="text" maxlength="18" value="${(this.state.username || 'B-Hero').replace(/"/g, '&quot;')}"
+                  class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-center font-display text-base font-bold text-slate-900 dark:text-white w-44 focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+                <button onclick="game.setUsername(document.getElementById('profile-username-input').value)" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs game-btn">Save</button>
+              </div>
+              <p class="text-xs font-bold text-amber-500 mt-2">${this.getRank()}</p>
+
+              <!-- Unlimited Level Progress Bar -->
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-left">
+                <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                  <span class="text-slate-700 dark:text-slate-200 font-mono">LEVEL ${prog.level} <span class="text-slate-400 font-normal">(No Cap)</span></span>
+                  <span class="text-amber-500 font-mono">${prog.current} / ${prog.needed} XP</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 rounded-full transition-all duration-300" style="width:${prog.pct}%"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 text-center">Unlocked Quest Stage ${this.state.unlockedLevel} of ${LEVELS.length}</p>
+              </div>
+            </div>
+
+            <!-- Choose Avatar Icon -->
+            <div class="rounded-2xl p-4 bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Profile Icon</h3>
+              <div class="grid grid-cols-6 gap-2">
+                ${AVATARS.map(av => {
+                  const selected = av.id === currentAv.id;
+                  return `
+                    <button onclick="game.setAvatar('${av.id}')" aria-label="Select ${av.id} icon"
+                      class="aspect-square rounded-xl bg-gradient-to-br ${av.bg} flex items-center justify-center text-white text-sm game-btn ${selected ? 'ring-2 ring-offset-2 ring-amber-400 dark:ring-offset-night-900 scale-105' : 'opacity-70 hover:opacity-100'}">
+                      <i class="fa-solid ${av.icon}"></i>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Core Stats -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-4 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800">
+                <p class="text-[11px] font-bold text-slate-500">Total XP</p>
+                <p class="text-2xl font-extrabold font-mono text-amber-500 mt-1">${this.state.xp}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800">
+                <p class="text-[11px] font-bold text-slate-500">Total Stars</p>
+                <p class="text-2xl font-extrabold font-mono text-emerald-500 mt-1">${this.getTotalStars()}/${LEVELS.length * 3}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800">
+                <p class="text-[11px] font-bold text-slate-500">Chests Looted</p>
+                <p class="text-2xl font-extrabold font-mono text-yellow-400 mt-1">${this.state.claimedChests.length}/4</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800">
+                <p class="text-[11px] font-bold text-slate-500">Accuracy</p>
+                <p class="text-2xl font-extrabold font-mono text-sky-500 mt-1">${acc}%</p>
+              </div>
+            </div>
+            <!-- Proficiency Rank per B Vitamin -->
+            <div class="rounded-2xl p-4 bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Proficiency by B Vitamin</h3>
+                <span class="text-[10px] font-mono text-slate-400">+1 right / -1 wrong</span>
+              </div>
+              ${CODEX.map(b => {
+                const r = this.getVitaminRank(b.id);
+                const shortName = b.name.split('—')[1].trim();
+                return `
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-bold text-slate-800 dark:text-slate-200">${b.id} <span class="font-normal text-slate-500 dark:text-slate-400">• ${shortName}</span></span>
+                      <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono text-slate-500">${r.points} pts</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${r.badgeClass}">${r.badge}</span>
+                      </div>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 rounded-full transition-all duration-300" style="width:${r.pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Earnable Titles -->
+            <div class="rounded-2xl p-4 bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Earnable Titles</h3>
+              <div class="space-y-2">
+                ${TITLES.map(t => {
+                  const unlocked = t.check(this.state);
+                  const equipped = this.state.equippedTitle === t.id;
+                  return `
+                    <button onclick="game.equipTitle('${t.id}')"
+                      class="w-full p-3 rounded-xl border text-left flex items-center justify-between gap-2 game-btn ${
+                        equipped
+                          ? 'bg-amber-500/15 border-amber-500/60'
+                          : unlocked
+                            ? 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-amber-400'
+                            : 'bg-slate-50/50 dark:bg-slate-900/40 border-slate-200/50 dark:border-slate-800/50 opacity-55'
+                      }">
+                      <div class="min-w-0">
+                        <p class="text-xs font-extrabold ${unlocked ? 'text-slate-900 dark:text-white' : 'text-slate-500'}">
+                          <i class="fa-solid ${unlocked ? 'fa-award text-amber-500' : 'fa-lock text-slate-400'} mr-1.5"></i>${t.name}
+                        </p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${t.desc}</p>
+                      </div>
+                      <span class="text-[10px] font-bold shrink-0 px-2 py-0.5 rounded-full ${equipped ? 'bg-amber-500 text-slate-950' : unlocked ? 'bg-emerald-500/15 text-emerald-500' : 'text-slate-400'}">
+                        ${equipped ? 'Equipped' : unlocked ? 'Equip' : 'Locked'}
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <button onclick="game.resetAll()" class="w-full py-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 text-rose-600 dark:text-rose-400 font-bold text-xs game-btn">
+              <i class="fa-solid fa-trash-can mr-1.5"></i> Reset Game Progress
+            </button>
+          </div>
+        `;
+      },
+
+      resetAll() {
+        this.confirm('Reset Game?', 'All stars, XP, unlocked levels, and streaks will be cleared.', () => {
+          const theme = this.state.theme;
+          const sound = this.state.sound;
+          this.state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), theme, sound };
+          this.save();
+          this.toast('Game reset!', 'bg-slate-900 text-white');
+          this.navigate('map');
+        });
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => game.init());
+  </script>
+</body>
+</html>
